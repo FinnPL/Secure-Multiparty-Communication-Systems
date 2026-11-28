@@ -176,11 +176,11 @@ The new private key $\mathsf{sk}_A'$ remains unknown to an attacker, thus provid
 The channel has healed after the compromised party has generated a new \ac{DH} key pair and announced the new public key~\cite{perrinDoubleRatchetAlgorithm}.
 
 \section{Techniques in Current Systems}\label{sec:techniques}
-In this section, we discuss protocols used in current systems, their current shortcomings, and proposed improved variants.
-We first introduce the na\"{\i}ve approach of applying two-party end-to-end encryption to groups (\Cref{sec:fanout}) and then discuss the currently most widely adopted approach, Sender Keys (\Cref{sec:sender-keys}).
-Finally, we go into more detail on the current research direction of \ac{CGKA} (\Cref{sec:cgka}), with a focus on tree-based approaches, while also briefly discussing other approaches (\Cref{sec:misbehavior,sec:practicality}).
+While the Signal Protocol secures two-party communication, groups additionally require handling membership and scalability for large groups.
+We first introduce techniques directly based on pairwise channels (\Cref{sec:pairwise}) and then go into more detail on the current research direction of \ac{CGKA} (\Cref{sec:cgka}), with a focus on tree-based approaches.
 
-\subsection{Pairwise Channels}
+\subsection{Pairwise Channels}\label{sec:pairwise}
+We first introduce the na\"{\i}ve approach of applying two-party end-to-end encryption to groups (\Cref{sec:fanout}) and then discuss the currently most widely adopted approach, Sender Keys (\Cref{sec:sender-keys}).
 \subsubsection{Client-Side Fanout}\label{sec:fanout}
 The na\"{\i}ve approach to scaling the existing Signal Protocol to group chats is client-side fanout.
 By creating pairwise channels between all group members, a de facto group chat is formed.
