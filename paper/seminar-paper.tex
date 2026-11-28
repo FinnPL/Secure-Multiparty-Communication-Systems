@@ -282,8 +282,7 @@ It takes in a secret derived from the previous group key and current root secret
     \end{minipage}
 \end{figure*}
 
-In order to add a member, a new leaf node is created.
-To allow members to be added while they are not reachable, they must have previously published a KeyPackage containing their public key (like the prekey bundle in two-party messaging, see \Cref{sec:setup}), which is then used to create the leaf node~\cite{barnesMessagingLayerSecurity2023}.
+To allow members to be added while they are not reachable, they must have previously published a KeyPackage containing their public key (like the prekey bundle in two-party messaging, see \Cref{sec:setup}), which is then used to create a new leaf node~\cite{barnesMessagingLayerSecurity2023}.
 The new member is then sent the group key of the new epoch, encrypted with their KeyPackage's key~\cite{barnesMessagingLayerSecurity2023}, thus joining the group, after this operation has been committed, in just $\mathcal{O}(1)$ exchanged ciphertexts~\cite{barnesMessagingLayerSecurity2023}.
 Note that at this point the new member is considered unmerged, as they do not know any other keys on their path.
 Until they have learned every key on their path, any update encrypted with the public key of an unmerged ancestor also needs to be separately encrypted for the new member~\cite{barnesMessagingLayerSecurity2023}.
