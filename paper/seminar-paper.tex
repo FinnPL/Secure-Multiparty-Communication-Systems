@@ -121,6 +121,7 @@ Group members exchange messages via a \ac{DS} and can verify each other's public
 \end{figure}
 \subsubsection{Network Adversary and Delivery Service}
 Both active network adversaries and a compromised \ac{DS} can read, modify, drop, or replay all messages passed through the network~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}.
+As dropping cannot be prevented, we assume that all messages are eventually delivered~\cite{beurdoucheMessagingLayerSecurity2025}.
 The \ac{DS} is only trusted for delivering messages, even though some protocols require it to accurately order messages~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021}.
 \subsubsection{Compromised and Malicious Insiders}
 We differentiate between active and passive adversaries who have compromised a group member's state at one point in time.
@@ -128,14 +129,13 @@ An active adversary can use the compromised secrets by participating in the prot
 We also consider legitimate group members who act maliciously and can deviate from the protocol~\cite{alwenInsiderSecurityMLS2022,weidnerKeyAgreementDecentralized2021} (see \Cref{sec:misbehavior}).
 
 \subsection{Security Goals}
-We adopt the goals stated by the analyzed works~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}, considering three scenarios: membership changes (Confidentiality), a member's state being compromised (\ac{FS}, \ac{PCS}), and a misbehaving DS or insider (Authentication, Consistency, and Availability; see \Cref{sec:misbehavior,sec:ds-dependence}).
+We adopt the goals stated by the analyzed works~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}, considering three scenarios: membership changes (Confidentiality), a member's state being compromised (Forward Secrecy, Post-Compromise Security), and a misbehaving DS or insider (Authentication, Consistency, and Availability; see \Cref{sec:misbehavior,sec:ds-dependence}).
 Group membership and metadata privacy are out of scope.
 
 \subsubsection{Confidentiality}
 Sent group messages should only be decryptable by current members of the group.
 In particular, this means that new group members cannot decrypt messages sent before they joined and can no longer decrypt messages sent after they left.
-In the group key management literature, these two properties have been called Backward and Forward Secrecy, respectively~\cite{kimTreebasedGroupKey2004,prantlSurveySecureGroup2022}.
-We instead use Forward Secrecy in the sense of the secure-messaging literature~\cite{barnesMessagingLayerSecurity2023,weidnerKeyAgreementDecentralized2021} (see \Cref{sec:fs}).
+In the group key management literature, these two properties have been called Backward and Forward Secrecy~\cite{kimTreebasedGroupKey2004,prantlSurveySecureGroup2022}; we instead use \ac{FS} in the sense of the secure-messaging literature~\cite{barnesMessagingLayerSecurity2023,weidnerKeyAgreementDecentralized2021} (see \Cref{sec:fs}).
 
 \subsubsection{Forward Secrecy}\label{sec:fs}
 \ac{FS} is met if, after a member's state is compromised, all old, already decrypted messages stay secure~\cite{barnesMessagingLayerSecurity2023,weidnerKeyAgreementDecentralized2021}.
@@ -143,7 +143,6 @@ We instead use Forward Secrecy in the sense of the secure-messaging literature~\
 \subsubsection{Post-Compromise Security}\label{sec:pcs}
 \ac{PCS} is met if, after a member's state is compromised by a passive attacker, all messages sent in the future are secure~\cite{weidnerKeyAgreementDecentralized2021,beurdoucheMessagingLayerSecurity2025}.
 In most protocols, \ac{PCS} is only achieved after a specific protocol step or event (e.g., a \ac{DH} ratchet step, see \Cref{sec:dh-ratchet}), as \ac{PCS} needs fresh randomness introduced into the keying material that is unknown to such an attacker~\cite{cohn-gordonPostcompromiseSecurity2016}.
-Otherwise, an attacker could always follow the same calculation steps on the compromised state to derive the same future keys.
 We describe a member's state as healed after such a protocol step that guarantees a passive attacker can no longer derive the newly established keys.
 
 \subsubsection{Authentication}
@@ -154,7 +153,6 @@ Group members should eventually agree on the group membership and group key, reg
 Thus, it should not be possible for a single member or the \ac{DS} to permanently split the group~\cite{barnesMessagingLayerSecurity2023,beurdoucheMessagingLayerSecurity2025}.
 
 \subsubsection{Availability}
-We assume that all messages are eventually delivered, because an active network adversary or a \ac{DS} can always drop them~\cite{beurdoucheMessagingLayerSecurity2025}.
 Neither a misbehaving insider nor the \ac{DS} should be able to disrupt honest group members' message processing or key agreement~\cite{alwenContinuousGroupKey2020,devigneMLSGroupMessaging2021}.
 
 
