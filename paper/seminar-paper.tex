@@ -211,10 +211,10 @@ This missing ratchet means \ac{PCS} can only be achieved by each member creating
 Adding a new member requires everyone in the group to share their sender keys with the newcomer, requiring one ciphertext each to be exchanged for $\mathcal{O}(n)$ ciphertexts in total~\cite{balbasWhatsUppSenderKeys2023,albrechtFormalAnalysisMultidevice2025}.
 This addition complies with our notion of Confidentiality: because of the described \ac{FS}, the newcomer cannot decrypt old messages.
 Removing, on the other hand, requires a complete rekey, meaning every member needs to create new sender keys and distribute them to every other member, which takes $n(n-1) \in \mathcal{O}(n^2)$ ciphertexts in total~\cite{albrechtFormalAnalysisMultidevice2025,balbasWhatsUppSenderKeys2023}.
+
 Because a complete rekey is implementation-dependent and often only done after a group member leaves, only a very weak form of \ac{PCS} is guaranteed~\cite{balbasWhatsUppSenderKeys2023}.
 Another weakness of relying on pairwise channels is that they also require multiple messages to be exchanged to fully heal~\cite{balbasWhatsUppSenderKeys2023}.
 Because we assume that a state compromise also includes keys of these two-party channels, fresh keys could also leak when exchanged over pairwise channels before they have healed.
-
 Sender Keys also do not uphold Consistency, as the \ac{DS} can forge membership changes~\cite{albrechtFormalAnalysisMultidevice2025} and only deliver them to part of the group, effectively splitting the group~\cite{balbasWhatsUppSenderKeys2023}.
 
 \subsection{Continuous Group-Key Agreement}\label{sec:cgka}
