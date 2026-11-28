@@ -228,7 +228,8 @@ We do not discuss other operations, such as ones required to create a group.
 A \emph{proposal} is a message containing a suggested operation.
 A \emph{commit} applies ordered proposals, thus changing the group state and starting a new epoch.
 
-\subsubsection{TreeKEM / MLS}\label{sec:treekem}
+\subsubsection{Tree-Based CGKA}\label{sec:treekem}
+\paragraph{TreeKEM / MLS}
 \acf{MLS}~\cite{barnesMessagingLayerSecurity2023} is an \ac{IETF} standard, which is deployed in Discord's voice and video chats~\cite{discord2024dave_spec} and the \ac{SMS} successor \ac{RCS}~\cite{gsma2025rcs_e2ee}.
 It uses a variant of TreeKEM~\cite{bhargavanTreeKEMAsynchronousDecentralizeda,solerAnalysisEfficiencyMessaging2025} as its \ac{CGKA} protocol.
 In the following, TreeKEM refers to this variant.
@@ -294,7 +295,6 @@ Thus, the updater needs to step down the copath to find the highest set of non-b
 In the worst case, every inner node is blanked, and the updater needs to step down to every leaf.
 This requires $\mathcal{O}(n)$ ciphertexts~\cite{solerAnalysisEfficiencyMessaging2025}.
 
-\subsubsection{Tree-Based Variants}
 \paragraph{Tainted TreeKEM}
 The degradation caused by blank nodes can be mitigated by avoiding creating them without compromising security.
 Klein et al. proposed Tainted TreeKEM~\cite{kleinKeepDirtTainted2021}, which no longer requires blanked nodes by allowing the remover to create tainted nodes with fresh key pairs instead.
