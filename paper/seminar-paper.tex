@@ -176,7 +176,7 @@ The new private key $\mathsf{sk}_A'$ remains unknown to an attacker, thus provid
 The channel has healed after the compromised party has generated a new \ac{DH} key pair and announced the new public key~\cite{perrinDoubleRatchetAlgorithm}.
 
 \section{Techniques in Current Systems}\label{sec:techniques}
-While the Signal Protocol secures two-party communication, groups additionally require handling membership and scalability for large groups.
+While the Signal Protocol secures two-party communication, groups additionally require handling membership and scalability.
 We first introduce techniques directly based on pairwise channels (\Cref{sec:pairwise}) and then go into more detail on the current research direction of \ac{CGKA} (\Cref{sec:cgka}), with a focus on tree-based approaches.
 
 \subsection{Pairwise Channels}\label{sec:pairwise}
@@ -319,7 +319,7 @@ They employ \ac{UPKE} that allows for private keys to be updated every time they
 This provides optimal \ac{FS}, as a key is replaced the moment it is used~\cite{alwenSecurityAnalysisImprovements2020}.
 However, like TreeKEM, rTreeKEM still requires the \ac{DS} to order all messages~\cite{alwenSecurityAnalysisImprovements2020}.
 
-\begin{table*}[htbp]
+\begin{table*}[!t]
     \centering
     \caption{Comparison of Group Messaging Protocols}
     \label{tab:comparison}
