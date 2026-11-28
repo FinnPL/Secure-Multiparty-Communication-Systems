@@ -9,6 +9,8 @@
 \usepackage{algorithmic}
 \usepackage[hidelinks]{hyperref}
 \usepackage[capitalize,nameinlink]{cleveref}
+\crefname{paragraph}{Section}{Sections}
+\Crefname{paragraph}{Section}{Sections}
 \usepackage[sort]{cite}
 \usepackage[inline]{enumitem}
 \usepackage{balance}
@@ -234,9 +236,9 @@ They employ a tree structure, called the Ratchet Tree in \ac{MLS}~\cite{barnesMe
 The Ratchet Tree comprises key pairs, with the group key being derived from the root node and group members' individual key pairs as the leaf nodes.
 All public keys are known by all members.
 Private keys, on the other hand, can only be known by members descending from their respective intermediate node~\cite{barnesMessagingLayerSecurity2023}.
-We first describe TreeKEM as used by \ac{MLS} and then two proposed variants that improve its efficiency and \ac{FS}, respectively.
+We first describe TreeKEM as used by \ac{MLS} (\Cref{sec:treekem-mls}) and then two proposed variants (\Cref{sec:tainted,sec:rtreekem}) that improve its efficiency and \ac{FS}, respectively.
 
-\paragraph{TreeKEM / MLS}
+\paragraph{TreeKEM / MLS}\label{sec:treekem-mls}
 \acf{MLS}~\cite{barnesMessagingLayerSecurity2023} is an \ac{IETF} standard, which is deployed in Discord's voice and video chats~\cite{discord2024dave_spec} and the \ac{SMS} successor \ac{RCS}~\cite{gsma2025rcs_e2ee}.
 It uses a variant of TreeKEM~\cite{bhargavanTreeKEMAsynchronousDecentralizeda,solerAnalysisEfficiencyMessaging2025} as its \ac{CGKA} protocol.
 In the following, TreeKEM refers to this variant.
@@ -297,7 +299,7 @@ Thus, the updater needs to step down the copath to find the highest set of non-b
 In the worst case, every inner node is blanked, and the updater needs to step down to every leaf.
 This requires $\mathcal{O}(n)$ ciphertexts~\cite{solerAnalysisEfficiencyMessaging2025}.
 
-\paragraph{Tainted TreeKEM}
+\paragraph{Tainted TreeKEM}\label{sec:tainted}
 The degradation caused by blank nodes can be mitigated by avoiding creating them without compromising security.
 Klein et al. proposed Tainted TreeKEM~\cite{kleinKeepDirtTainted2021}, which no longer requires blanked nodes by allowing the remover to create tainted nodes with fresh key pairs instead.
 These tainted nodes can be used normally but need to be updated the moment the tainter updates or is removed.
@@ -310,7 +312,7 @@ Adding a member also avoids unmerged leaves by requiring the creation of tainted
 But this avoids overhead on later updates that would have required extra encryptions for unmerged members~\cite{barnesMessagingLayerSecurity2023}.
 For large groups, these trade-offs bring down total cost on average, because a blank node increases cost for many members, while a tainted node only for the tainter~\cite{kleinKeepDirtTainted2021}.
 
-\paragraph{rTreeKEM}
+\paragraph{rTreeKEM}\label{sec:rtreekem}
 Besides its efficiency, TreeKEM also falls short of optimal \ac{FS}.
 As shown by Alwen et al.~\cite{alwenSecurityAnalysisImprovements2020}, members keep the private keys of inner nodes until they get updated.
 Thus, if a member is compromised, all path secrets from the compromised member's last update onward can be decrypted retroactively, including the root secret $s_{\mathrm{root}}$~\cite{alwenSecurityAnalysisImprovements2020}.
