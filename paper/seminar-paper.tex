@@ -19,7 +19,7 @@
 \usepackage{fontawesome5}
 \usepackage[table]{xcolor}
 \usepackage{microtype}
-\usepackage[nolist]{acronym}
+\usepackage{acro}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
 \DeclareRobustCommand{\compromisedicon}{\tikz[baseline={([yshift=0.25ex]c.south)}]\node[circle, fill=red!70!black, text=white, font=\fontsize{3.5}{3.5}\selectfont, inner sep=0pt, minimum size=0.85em] (c) {\faUnlock};}
@@ -39,25 +39,25 @@
     T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
 
 % Acronyms
-\acrodef{AS}{Authentication Service}
-\acrodef{ACGKA}[A-CGKA]{Administrated CGKA}
-\acrodef{CGKA}{Continuous Group-Key Agreement}
-\acrodef{DH}{Diffie--Hellman}
-\acrodef{DMA}{Digital Markets Act}
-\acrodef{DS}{Delivery Service}
-\acrodef{FS}{Forward Secrecy}
-\acrodef{IETF}{Internet Engineering Task Force}
-\acrodef{KDF}{Key Derivation Function}
-\acrodef{LKH}{Logical Key Hierarchy}
-\acrodef{M2M}{Machine-to-Machine}
-\acrodef{MAC}{Message Authentication Code}
-\acrodef{MIMI}{More Instant Messaging Interoperability}
-\acrodef{MLS}{Messaging Layer Security}
-\acrodef{PCS}{Post-Compromise Security}
-\acrodef{PQ}{post-quantum}
-\acrodef{RCS}{Rich Communication Services}
-\acrodef{SMS}{Short Message Service}
-\acrodef{UPKE}{Updatable Public-Key Encryption}
+\DeclareAcronym{AS}{short = AS, long = Authentication Service}
+\DeclareAcronym{ACGKA}{short = A-CGKA, long = Administrated CGKA}
+\DeclareAcronym{CGKA}{short = CGKA, long = Continuous Group-Key Agreement}
+\DeclareAcronym{DH}{short = DH, long = Diffie--Hellman}
+\DeclareAcronym{DMA}{short = DMA, long = Digital Markets Act}
+\DeclareAcronym{DS}{short = DS, long = Delivery Service}
+\DeclareAcronym{FS}{short = FS, long = Forward Secrecy}
+\DeclareAcronym{IETF}{short = IETF, long = Internet Engineering Task Force}
+\DeclareAcronym{KDF}{short = KDF, long = Key Derivation Function}
+\DeclareAcronym{LKH}{short = LKH, long = Logical Key Hierarchy}
+\DeclareAcronym{M2M}{short = M2M, long = Machine-to-Machine}
+\DeclareAcronym{MAC}{short = MAC, long = Message Authentication Code}
+\DeclareAcronym{MIMI}{short = MIMI, long = More Instant Messaging Interoperability}
+\DeclareAcronym{MLS}{short = MLS, long = Messaging Layer Security}
+\DeclareAcronym{PCS}{short = PCS, long = Post-Compromise Security}
+\DeclareAcronym{PQ}{short = PQ, long = post-quantum}
+\DeclareAcronym{RCS}{short = RCS, long = Rich Communication Services}
+\DeclareAcronym{SMS}{short = SMS, long = Short Message Service}
+\DeclareAcronym{UPKE}{short = UPKE, long = Updatable Public-Key Encryption}
 
 \begin{document}
 
@@ -229,15 +229,17 @@ A \emph{proposal} is a message containing a suggested operation.
 A \emph{commit} applies ordered proposals, thus changing the group state and starting a new epoch.
 
 \subsubsection{Tree-Based CGKA}\label{sec:treekem}
+Tree-based \acp{CGKA} are designed for large, dynamic groups whose members may be offline~\cite{bhargavanTreeKEMAsynchronousDecentralizeda}.
+They employ a tree structure, called the Ratchet Tree in \ac{MLS}~\cite{barnesMessagingLayerSecurity2023}, to derive the group key.
+The Ratchet Tree comprises key pairs, with the group key being derived from the root node and group members' individual key pairs as the leaf nodes.
+All public keys are known by all members.
+Private keys, on the other hand, can only be known by members descending from their respective intermediate node~\cite{barnesMessagingLayerSecurity2023}.
+We first describe TreeKEM as used by \ac{MLS} and then two proposed variants that improve its efficiency and \ac{FS}, respectively.
+
 \paragraph{TreeKEM / MLS}
 \acf{MLS}~\cite{barnesMessagingLayerSecurity2023} is an \ac{IETF} standard, which is deployed in Discord's voice and video chats~\cite{discord2024dave_spec} and the \ac{SMS} successor \ac{RCS}~\cite{gsma2025rcs_e2ee}.
 It uses a variant of TreeKEM~\cite{bhargavanTreeKEMAsynchronousDecentralizeda,solerAnalysisEfficiencyMessaging2025} as its \ac{CGKA} protocol.
 In the following, TreeKEM refers to this variant.
-
-As the name implies, TreeKEM employs a tree structure called the Ratchet Tree to derive the group key.
-The Ratchet Tree comprises key pairs, with the group key being derived from the root node and group members' individual key pairs as the leaf nodes.
-All public keys are known by all members.
-Private keys, on the other hand, can only be known by members descending from their respective intermediate node~\cite{barnesMessagingLayerSecurity2023}.
 
 To achieve \ac{PCS}, members need to rotate their key as part of a commit~\cite{barnesMessagingLayerSecurity2023}.
 In order to do so, a member replaces all keys on the path starting at their leaf node up to the root (\Cref{fig:update-treekem}).
