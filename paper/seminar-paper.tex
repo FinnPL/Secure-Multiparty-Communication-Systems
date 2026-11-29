@@ -83,7 +83,7 @@ We also consider how misbehaving peers can affect groups and the practicality of
 Our analysis shows shortcomings in current protocols, such as Sender Keys' weak notion of PCS requiring a full rekey that takes $\mathcal{O}(n^2)$ ciphertexts, while Continuous Group-Key Agreement heals much more cheaply.
 Preventing misbehaving peers from splitting groups is possible, but only at higher computational overhead and larger commits using Zero-Knowledge proofs.
 Even though the worst-case linear complexity of currently practical protocols cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
-No one improved protocol wins everywhere; the number of ciphertexts per operation can be reduced significantly when trusting the Delivery Service for ordering is acceptable for a deployment's threat model.
+Which improved protocol fits depends on the threat model; the number of ciphertexts per operation can be reduced significantly when trusting the Delivery Service for ordering is acceptable.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -459,9 +459,6 @@ Members can heal with a single update~\cite{weidnerKeyAgreementDecentralized2021
 As only one ciphertext is distributed to every member, this update comes down to a total of $\mathcal{O}(n)$ ciphertexts~\cite{weidnerKeyAgreementDecentralized2021}.
 Because they are all sent by one member and not cross-checked, that member could split the group by sending different secrets to different members~\cite{weidnerKeyAgreementDecentralized2021}.
 
-Besides splitting the group and denial-of-service attacks, a compromised \ac{DS} can neither read nor forge messages~\cite{beurdoucheMessagingLayerSecurity2025}.
-Thus, relying on an ordering server seems a defensible choice considering the performance gains, even though more efficient alternatives to Sender Keys can work without one.
-
 \subsection{Interoperability}\label{sec:interop}
 The EU's \ac{DMA} requires gatekeepers such as WhatsApp to enable interoperability with other group chat providers~\cite{RegulationEU20222022}.
 It is also mandated that the interoperability may not lower security standards~\cite{RegulationEU20222022}.
@@ -477,9 +474,23 @@ One major drawback of PQ-secure cipher suites is that they produce far larger ci
 While \ac{MLS} uploads scale better, Chained CmPKE increases its lead for downloads, as it does not send every, now larger, ciphertext to every member~\cite{hashimotoConcreteTreatmentEfficient2021}.
 However, its upload still grows linearly for larger groups~\cite{hashimotoConcreteTreatmentEfficient2021}.
 
-\section{Excursus: Machine-to-Machine Communication}
+\section{Discussion}\label{sec:discussion}
+Based on the previous sections, we summarize the assumptions and guarantees (\Cref{sec:assumptions}), recommend protocols for different scenarios (\Cref{sec:recommendations}), and discuss which of these ideas carry over to \ac{M2M} communication (\Cref{sec:m2m}).
+\subsection{Assumptions and Guarantees}\label{sec:assumptions}
+All compared protocols assume a trusted \ac{AS} and eventual delivery.
+They differ in whom they trust for Consistency (\Cref{tab:comparison}).
+Sender Keys trust the \ac{DS}, TreeKEM and its variants trust members not to create inconsistent commits, and only P-Act-Rob trusts neither, but needs proofs in every commit.
+Beyond Consistency, Sender Keys only heal on a full rekey, while TreeKEM heals with $\mathcal{O}(\log n)$ ciphertexts in the best case but only weakly provides \ac{FS}.
+None of them prevents denial of service by the \ac{DS} or allows safe recovery after a split.
+
+\subsection{Recommendations}\label{sec:recommendations}
+Besides splitting the group and denial-of-service attacks, a compromised \ac{DS} can neither read nor forge messages~\cite{beurdoucheMessagingLayerSecurity2025}.
+Thus, relying on an ordering server seems a defensible choice considering the performance gains, even though more efficient alternatives to Sender Keys can work without one.
+For large, dynamic groups, \ac{MLS} is the natural choice, especially across providers (\Cref{sec:interop}).
+P-Act-Rob fits if insiders are untrusted, and DCGKA suits groups without any ordering server.
+
+\subsection{Machine-to-Machine Communication}\label{sec:m2m}
 While \ac{M2M} communication, like group messaging, requires secure multiparty protocols, it warrants a different threat model and imposes stricter resource constraints on members, e.g., battery-powered sensor nodes~\cite{prantlSurveySecureGroup2022}.
-In group messaging, the security concern is for members to keep their messages private from third parties, including the provider of the \ac{DS}~\cite{beurdoucheMessagingLayerSecurity2025}.
 The perspective of trust shifts in \ac{M2M} communication, as an operator inherently trusts their own systems to not act maliciously.
 This assumption justifies the reliance on a trusted central entity that controls group membership and key distribution, in order to take workload off constrained members~\cite{tilocaGroupObjectSecurity2026,prantlSurveySecureGroup2022}.
 
@@ -489,16 +500,14 @@ Unlike Sender Keys, though, these symmetric keys are derived from a shared group
 A trusted Group Manager handles members leaving by generating a new Master Secret~\cite{tilocaGroupObjectSecurity2026}.
 Because the keys are not ratcheted and only changed when the Group Manager rekeys the group~\cite{tilocaGroupObjectSecurity2026}, \ac{FS} is only provided per rekey interval.
 When the Group Manager suspects that a member has been compromised, it may remove the member from the group, leading to a full rekey~\cite{tilocaGroupObjectSecurity2026};
-eviction thus offers a weak form of \ac{PCS} that depends on the Group Manager noticing rather than members healing themselves, a deliberate trade-off, as stronger \ac{PCS} would be possible but only by shifting public-key operations onto constrained members.
+eviction thus offers a weak form of \ac{PCS} that depends on the Group Manager noticing rather than members healing themselves.
 
 The standard does not fix a certain rekeying scheme but notes that for large groups with frequently changing membership, a more scalable rekeying scheme might be required~\cite{tilocaGroupObjectSecurity2026}.
-One such considered option is \ac{LKH}, which arranges keys in a tree similar to Ratchet Trees (see \Cref{sec:treekem}), but each key is symmetric and chosen and thus known by the Group Manager~\cite{chungkeiwongSecureGroupCommunications2000,prantlSurveySecureGroup2022}.
+One such option is \ac{LKH}, which arranges keys in a tree similar to Ratchet Trees (see \Cref{sec:treekem}), but each key is symmetric and chosen and thus known by the Group Manager~\cite{chungkeiwongSecureGroupCommunications2000,prantlSurveySecureGroup2022}.
 Because the Group Manager knows all the keys, \ac{LKH} needs no blanks and thus always achieves $\mathcal{O}(\log n)$ ciphertexts for a rekey~\cite{chungkeiwongSecureGroupCommunications2000,prantlSurveySecureGroup2022}, which TreeKEM can only get in the best case~\cite{barnesMessagingLayerSecurity2023,solerAnalysisEfficiencyMessaging2025}.
 
 Because \ac{M2M} already trusts the central entity, protocols that rely on a trusted server for ordering~\cite{beurdoucheMessagingLayerSecurity2025} lose their main drawback here.
 Furthermore, approaches like Chained CmPKE that reduce the required downloaded ciphertexts per member would suit constrained receivers, especially with larger ciphertexts of \ac{PQ} cipher suites~\cite{hashimotoConcreteTreatmentEfficient2021}.
-
-Overall, the \ac{M2M} setting favors trusting the central entity to keep the work of the members minimal, in contrast to group messaging, where the \ac{DS} is not trusted~\cite{beurdoucheMessagingLayerSecurity2025}.
 
 \section{Conclusion}
 This paper compared Sender Keys with \ac{CGKA} protocols such as \ac{MLS} building on TreeKEM and various improved variants and alternatives.
@@ -509,7 +518,7 @@ Because of the efficiency gains that ordering by the \ac{DS} enables, relying on
 
 As the \ac{DMA} raises the need for platform-independent standards, we think standards like \ac{MLS} are becoming more relevant.
 But many problems remain open, such as preventing inconsistent commits at acceptable overhead, safe recovery after splits, and fully decentralized operation without ordering servers while maintaining logarithmic best-case update complexity, warranting future research.
-We conclude that no current protocol wins outright, and the correct choice depends on the threat model, such as the level of trust placed in the Delivery Service.
+We conclude that no compared protocol provides \ac{FS}, \ac{PCS}, and Consistency without relying on the \ac{DS} for ordering; thus, the correct choice depends on the threat model.
 
 % Balance columns on last page of the paper
 \balance
