@@ -32,12 +32,16 @@ jobs:
       - name: Build
         run: make
 
+      - name: Build anonymous paper
+        run: make anonymous
+
       - name: Upload PDFs
         uses: actions/upload-artifact@v4
         with:
           name: pdfs
           path: |
             paper/seminar-paper.pdf
+            paper/seminar-paper-anonymous.pdf
             talk/slides.pdf
           if-no-files-found: error
 
@@ -106,4 +110,5 @@ jobs:
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
             site/paper/seminar-paper.pdf \
+            site/paper/seminar-paper-anonymous.pdf \
             site/talk/slides.pdf

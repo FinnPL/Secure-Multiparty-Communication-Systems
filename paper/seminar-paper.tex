@@ -66,6 +66,15 @@
 
 \title{Secure Group Messaging: Comparing Sender Keys, MLS, and Proposed Alternatives}
 
+\ifdefined\anonymous
+\hypersetup{pdfauthor={Mallory Eavesdropper}}
+\author{\IEEEauthorblockN{Anonymous Author}
+\IEEEauthorblockA{\textit{Seminar on Internet Technology} \\
+\textit{Chair of Communication and Distributed Systems}\\
+\textit{RWTH Aachen University}\\
+Aachen, Germany}
+}
+\else
 \author{\IEEEauthorblockN{Finn Paul Lippok}
 \IEEEauthorblockA{\textit{Seminar on Internet Technology} \\
 \textit{Chair of Communication and Distributed Systems}\\
@@ -73,6 +82,7 @@
 Aachen, Germany \\
 finn.lippok@rwth-aachen.de}
 }
+\fi
 
 \maketitle
 
@@ -417,7 +427,7 @@ As \Cref{tab:comparison} shows, sending and receiving are cheap in all protocols
 Protocols mainly differ in group operations, which often comes down to the update complexity, as updates are often required for other group operations to maintain \ac{FS} and \ac{PCS}~\cite{barnesMessagingLayerSecurity2023}.
 \Cref{tab:comparison} only measures the count of ciphertexts of an operation's best and worst case, ignoring how often those cases occur as well as non-cryptographic overhead~\cite{solerAnalysisEfficiencyMessaging2025} (\Cref{sec:best-worst}), and how many ciphertexts each member needs to download (\Cref{sec:bandwidth}).
 
-\paragraph{Best vs.\ Worst Case}\label{sec:best-worst}
+\subsubsection{Best vs.\ Worst Case}\label{sec:best-worst}
 TreeKEM's worst case might seem unlikely, as it requires all inner nodes to be blanked~\cite{solerAnalysisEfficiencyMessaging2025,auerbachContinuousGroupKeyAgreement2025}, but blanks are also caused by update proposals~\cite{barnesMessagingLayerSecurity2023,auerbachContinuousGroupKeyAgreement2025}.
 In detail, if a member only updates their leaf, the committer cannot replace their path; thus, to keep the guarantee that a member heals after updating, the nodes on the path need to be blanked~\cite{barnesMessagingLayerSecurity2023,auerbachContinuousGroupKeyAgreement2025}.
 The proposer also cannot update the entire path because there might be multiple proposals per commit, which would delay healing where their paths collide~\cite{auerbachContinuousGroupKeyAgreement2025}.
@@ -433,7 +443,7 @@ The intuition behind this lower bound is: if Alice creates a group while all mem
 Because Alice just left, these keys cannot be used; thus, the next commit needs one ciphertext per member~\cite{bartusekFairWeatherNoMore2026}.
 However, experiments have shown that cryptographic overhead for a group with 10,000 members only makes up 1\% and 10\% of the computational cost in the best and worst case, respectively, while persisting the group state takes the most time~\cite{solerAnalysisEfficiencyMessaging2025}.
 
-\paragraph{Bandwidth Asymmetry}\label{sec:bandwidth}
+\subsubsection{Bandwidth Asymmetry}\label{sec:bandwidth}
 In TreeKEM, every member needs to download the entire commit, even though most ciphertexts included in it are not decryptable by them, because TreeKEM only signs the entire commit as a whole~\cite{hashimotoConcreteTreatmentEfficient2021}.
 This full download requires $\Omega(n \log n)$ bandwidth per commit in total over all group members~\cite{hashimotoConcreteTreatmentEfficient2021}.
 Chained CmPKE~\cite{hashimotoConcreteTreatmentEfficient2021} is a protocol that allows members to only download the parts of the commit they need, by only signing a short commitment to the key instead of the ciphertexts, so every member receives the same signature.

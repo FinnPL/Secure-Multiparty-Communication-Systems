@@ -11,7 +11,7 @@ if ( defined $epoch ) {
 }
 
 my $engine_opts = '-synctex=1 -interaction=nonstopmode -file-line-error';
-$pdflatex = "pdflatex $engine_opts %O %S";
+$pdflatex = "pdflatex $engine_opts %O %P";
 $lualatex = "lualatex $engine_opts %O %S";
 $xelatex  = "xelatex -no-pdf $engine_opts %O %S";
 
