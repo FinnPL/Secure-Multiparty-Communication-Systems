@@ -192,7 +192,7 @@ Adding a member just requires every member to establish such a channel with the 
 Because all pairwise channels are independent, removing, on the other hand, requires no rekey, as just notifying the remaining members and no longer sending messages over the corresponding pairwise channels suffices~\cite{roslerMoreLessEndtoEnd2018,weidnerKeyAgreementDecentralized2021}.
 
 Because every message is sent over such pairwise channels, client-side fanout inherits their \ac{FS} and \ac{PCS} properties~\cite{cohn-gordonEndstoEndsEncryptionAsynchronous2018,roslerMoreLessEndtoEnd2018}, including the healing requirement of the compromised party sending a message to distribute a new public key, which is a notably stronger requirement in a group chat where some party might not send messages for a long time~\cite{weidnerKeyAgreementDecentralized2021}.
-On the other hand, because every message is encrypted and sent independently, there is no shared group state and members can disagree on who is currently in the group, violating our notion of Consistency.
+On the other hand, because every message is encrypted and sent independently, there is no shared group state, and members can disagree on who is currently in the group, violating our notion of Consistency.
 Furthermore, malicious group members could send completely different messages to different members of the group without being caught~\cite{goldbergMultipartyOfftherecordMessaging2009}.
 Detecting such misbehaving peers would require additions to the protocol, like making all parties share the hash of their transcripts with each other to catch any discrepancies, as described by Goldberg et al.~\cite{goldbergMultipartyOfftherecordMessaging2009}.
 
@@ -230,7 +230,7 @@ Removing, on the other hand, requires a complete rekey, meaning every member nee
 Because a complete rekey is implementation-dependent and often only done after a group member leaves, only a very weak form of \ac{PCS} is guaranteed~\cite{balbasWhatsUppSenderKeys2023}.
 Another weakness of relying on pairwise channels is that they also require multiple messages to be exchanged to fully heal~\cite{balbasWhatsUppSenderKeys2023}.
 Because we assume that a state compromise also includes keys of these two-party channels, fresh keys could also leak when exchanged over pairwise channels before they have healed.
-Sender Keys also do not uphold Consistency, as the \ac{DS} can forge membership changes~\cite{albrechtFormalAnalysisMultidevice2025} and only deliver them to part of the group, effectively splitting the group~\cite{balbasWhatsUppSenderKeys2023}.
+Sender Keys also do not uphold Consistency, as the \ac{DS} can forge membership changes~\cite{balbasWhatsUppSenderKeys2023} and only deliver them to part of the group, effectively splitting the group~\cite{albrechtFormalAnalysisMultidevice2025}.
 
 \subsection{Continuous Group-Key Agreement}\label{sec:cgka}
 \ac{CGKA} protocols' goal is to efficiently and securely derive a shared group key continuously through group changes.
