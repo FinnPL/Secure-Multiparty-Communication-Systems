@@ -22,6 +22,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Allow git to read the checkout
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
@@ -35,6 +37,10 @@ jobs:
       - name: Build anonymous paper
         run: make anonymous
 
+      - name: Build diff against the previous release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: make diff
+
       - name: Upload PDFs
         uses: actions/upload-artifact@v4
         with:
@@ -42,6 +48,7 @@ jobs:
           path: |
             paper/seminar-paper.pdf
             paper/seminar-paper-anonymous.pdf
+            paper/seminar-paper-diff-*.pdf
             talk/slides.pdf
           if-no-files-found: error
 
@@ -111,4 +118,5 @@ jobs:
             --generate-notes \
             site/paper/seminar-paper.pdf \
             site/paper/seminar-paper-anonymous.pdf \
+            site/paper/seminar-paper-diff-*.pdf \
             site/talk/slides.pdf

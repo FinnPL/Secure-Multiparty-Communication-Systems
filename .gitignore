@@ -1,5 +1,7 @@
 build/
 paper/seminar-paper.pdf
+paper/seminar-paper-anonymous.pdf
+paper/seminar-paper-diff-*
 talk/slides.pdf
 
 *.aux
