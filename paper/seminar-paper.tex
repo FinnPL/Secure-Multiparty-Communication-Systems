@@ -103,7 +103,7 @@ To address these gaps, researchers have proposed improved protocols~\cite{alwenS
 
 We seek to give a clear understanding of the functionality of both deployed and proposed protocols and give an overview of their current security guarantees as well as their shortcomings (\Cref{sec:techniques}).
 In contrast to prior work, we compare all protocols on a shared definition of security goals and threat model, summarizing our findings in \Cref{tab:comparison}, which shows the trade-offs between security guarantees, reliance on the Delivery Service, and complexity.
-This paper explores how they protect against misbehaving peers (\Cref{sec:misbehavior}), focuses on the practicality of deploying them (\Cref{sec:practicality}) and discuses recommendations for different scenarios, including \ac{M2M} communication (\Cref{sec:discussion}).
+This paper explores how they protect against misbehaving peers (\Cref{sec:misbehavior}), focuses on the practicality of deploying them (\Cref{sec:practicality}) and discusses recommendations for different scenarios, including \ac{M2M} communication (\Cref{sec:discussion}).
 
 \section{Background}\label{sec:background}
 To accurately compare protocols, we require a well-defined threat model (\Cref{sec:threat-model}) and shared security goals (\Cref{sec:goals}).
@@ -165,7 +165,7 @@ The Signal Protocol uses PQXDH~\cite{kretPQXDHKeyAgreement} for asynchronous ini
 In the following, we outline how the protocol works and how it provides \ac{FS} and \ac{PCS} (called break-in recovery in the specification~\cite{perrinDoubleRatchetAlgorithm}).
 For simplicity, we omit key authentication and the recently added post-quantum ratchet~\cite{perrinDoubleRatchetAlgorithm}.
 \subsubsection{Setup}\label{sec:setup}
-Unlike in TLS, Alice must be able to initiate a conversation with Bob, without Bob being online~\cite{kretPQXDHKeyAgreement}.
+Unlike in TLS, Alice must be able to initiate a conversation with Bob without Bob being online~\cite{kretPQXDHKeyAgreement}.
 Bob has previously published a prekey bundle to a server, which contains Bob's public key. Alice fetches it and uses the PQXDH key agreement protocol~\cite{kretPQXDHKeyAgreement} to derive a root key $\mathsf{rk}$.
 In the first message, Alice includes the values Bob needs to derive the same root key.
 \subsubsection{Symmetric-Key Ratchet}\label{sec:sym-ratchet}
