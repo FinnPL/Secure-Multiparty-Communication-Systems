@@ -82,7 +82,7 @@ This paper compares deployed protocols such as Sender Keys (Signal and WhatsApp)
 We also consider how misbehaving peers can affect groups and the practicality of deployment of these protocols.
 Our analysis shows shortcomings in current protocols, such as Sender Keys' weak notion of PCS requiring a full rekey that takes $\mathcal{O}(n^2)$ ciphertexts, while Continuous Group-Key Agreement heals much more cheaply.
 Preventing misbehaving peers from splitting groups is possible, but only at higher computational overhead and larger commits using Zero-Knowledge proofs.
-Even though the worst-case linear complexity of currently practical protocols cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
+Even though the worst-case linear complexity of protocols such as MLS cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
 Which improved protocol fits depends on the threat model; the number of ciphertexts per operation can be reduced significantly when trusting the Delivery Service for ordering is acceptable.
 \end{abstract}
 
@@ -132,7 +132,7 @@ An active adversary can use the compromised secrets by participating in the prot
 We also consider legitimate group members who act maliciously and can deviate from the protocol~\cite{alwenInsiderSecurityMLS2022,weidnerKeyAgreementDecentralized2021} (see \Cref{sec:misbehavior}).
 
 \subsection{Security Goals}\label{sec:goals}
-We adopt the goals stated by the analyzed works~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}, considering three scenarios: membership changes (Confidentiality), a member's state being compromised (Forward Secrecy, Post-Compromise Security), and a misbehaving DS or insider (Authentication, Consistency, and Availability; see \Cref{sec:misbehavior,sec:ds-dependence}).
+We adopt the goals stated by the analyzed works~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}, considering three scenarios: membership changes (Confidentiality), a member's state being compromised (Forward Secrecy, Post-Compromise Security), and a misbehaving \ac{DS} or insider (Authentication, Consistency, and Availability; see \Cref{sec:misbehavior,sec:ds-dependence}).
 Group membership and metadata privacy are out of scope.
 
 \subsubsection{Confidentiality}
@@ -470,7 +470,7 @@ The transition to quantum-resistant primitives in two-party channels is already 
 The \ac{MLS} standardization currently does not include any \ac{PQ} cipher suites~\cite{barnesMessagingLayerSecurity2023}, but an \ac{IETF} draft adds ML-KEM suites, with all of them providing \ac{PQ} confidentiality~\cite{mahyMLKEMHybridCipher2026}.
 For most, authentication remains weak against quantum attacks; this is a deliberate trade-off, as the current threat model only assumes harvest-now-decrypt-later attacks~\cite{mahyMLKEMHybridCipher2026}.
 
-One major drawback of PQ-secure cipher suites is that they produce far larger ciphertexts~\cite{hashimotoConcreteTreatmentEfficient2021,perrinDoubleRatchetAlgorithm}.
+One major drawback of \ac{PQ}-secure cipher suites is that they produce far larger ciphertexts~\cite{hashimotoConcreteTreatmentEfficient2021,perrinDoubleRatchetAlgorithm}.
 While \ac{MLS} uploads scale better, Chained CmPKE increases its lead for downloads, as it does not send every, now larger, ciphertext to every member~\cite{hashimotoConcreteTreatmentEfficient2021}.
 However, its upload still grows linearly for larger groups~\cite{hashimotoConcreteTreatmentEfficient2021}.
 
@@ -513,12 +513,13 @@ Furthermore, approaches like Chained CmPKE that reduce the required downloaded c
 This paper compared Sender Keys with \ac{CGKA} protocols such as \ac{MLS} building on TreeKEM and various improved variants and alternatives.
 Sender Keys remain the most widely deployed but only offer a weak form of \ac{PCS}, which needs a full rekey with $\mathcal{O}(n^2)$ ciphertexts, and also suffer from other weaknesses.
 \acp{CGKA} require no full rekey to heal and are thus much cheaper, but for Ratchet Tree-based approaches, linear worst cases remain unavoidable.
-But the current versions like TreeKEM still suffer from inefficiencies and can be further improved by variants such as Tainted TreeKEM, which avoids blanks, lowering overhead on average for large groups, and rTreeKEM, improving its notion of \ac{FS} by employing Updatable Public-Key Encryption.
+But the current versions like TreeKEM still suffer from inefficiencies and can be further improved by variants such as Tainted TreeKEM, which avoids blanks, lowering overhead on average for large groups, and rTreeKEM, improving its notion of \ac{FS} by employing \ac{UPKE}.
 Because of the efficiency gains that ordering by the \ac{DS} enables, relying on the \ac{DS} remains a defensible approach, and preventing inconsistent commits is possible but also currently expensive.
 
 As the \ac{DMA} raises the need for platform-independent standards, we think standards like \ac{MLS} are becoming more relevant.
 But many problems remain open, such as preventing inconsistent commits at acceptable overhead, safe recovery after splits, and fully decentralized operation without ordering servers while maintaining logarithmic best-case update complexity, warranting future research.
-We conclude that no compared protocol provides \ac{FS}, \ac{PCS}, and Consistency without relying on the \ac{DS} for ordering; thus, the correct choice depends on the threat model.
+No compared protocol provides \ac{FS}, \ac{PCS}, and Consistency without relying on the \ac{DS} for ordering; thus, the correct choice depends on the threat model.
+We recommend \ac{MLS} for most deployments and only P-Act-Rob or DCGKA when insiders or the ordering server cannot be trusted.
 
 % Balance columns on last page of the paper
 \balance
