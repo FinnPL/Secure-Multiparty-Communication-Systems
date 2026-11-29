@@ -1,0 +1,29 @@
+\begin{tikzpicture}[node distance=2.5mm]
+    % A's sender chain
+    \node[gone] (c0) at (0,15mm) {$\mathsf{ck}_A^{(0)}$};
+    \node[kdf, draw=oldc, text=oldc, right=of c0] (k1) {KDF$_2$};
+    \node[gone, right=of k1] (c1) {$\mathsf{ck}_A^{(1)}$};
+    \node[right=1.5mm of c1, text=oldc, inner sep=0.5pt, font=\scriptsize] (cd) {$\cdots$};
+    \node[gone, right=1.5mm of cd] (ct) {$\mathsf{ck}_A^{(j)}$};
+    \node[now, right=3.5mm of ct] (n0) {$\mathsf{ck}_A'^{(0)}$};
+    \node[kdf, right=of n0] (k2) {KDF$_2$};
+    \node[future, right=of k2] (n1) {$\mathsf{ck}_A'^{(1)}$};
+    \draw[->, oldc] (c0) -- (k1);
+    \draw[->, oldc] (k1) -- (c1);
+    \draw[->, oldc] (c1) -- (cd);
+    \draw[->, oldc] (cd) -- (ct);
+    \draw[->, pathc] (n0) -- (k2);
+    \draw[->, pathc, dashed] (k2) -- (n1);
+    \coordinate (u) at ($(ct.east)!.5!(n0.west)$);
+    \draw[pathc, thick, densely dotted] ([yshift=5mm]u) -- ([yshift=-3mm]u);
+    \node[lbl, text=oldc, below=1mm of c0] {deleted (FS)};
+    \node[lbl, text=pathc, below=1mm of n1] {future};
+    % members
+    \node[pathn] (A) at ($(ct |- 0,0)+(-9mm,0)$) {A};
+    \node[copn, right=2mm of A] (B) {B};
+    \node[copn, right=2mm of B] (C) {C};
+    \node[copn, right=2mm of C] (D) {D};
+    \draw[up] (A) -- node[lbl, sloped, above, pos=.4] {fresh random} ([xshift=-3mm]n0.south);
+    \foreach \m in {B,C} \draw[enc] (n0.south) -- (\m);
+    \draw[enc] (n0.south) -- node[lbl, text=copc, right, align=left, xshift=1.5mm] {pairwise,\\$n-1$ ciphertexts} (D);
+\end{tikzpicture}

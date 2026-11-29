@@ -1,0 +1,17 @@
+\colorlet{pathc}{blue!65!black}
+\colorlet{copc}{orange!85!black}
+\colorlet{oldc}{black!35}
+\tikzset{
+    >={Stealth[length=1.6mm]},
+    key/.style={draw, rounded corners=1.5pt, inner sep=1.5pt, minimum height=4.5mm, font=\footnotesize},
+    gone/.style={key, draw=oldc, text=oldc},
+    now/.style={key, draw=pathc, very thick, text=pathc, fill=pathc!10},
+    future/.style={key, draw=pathc, dashed, text=pathc},
+    kdf/.style={ellipse, draw=black!60, thin, inner sep=0.8pt, font=\scriptsize},
+    tn/.style={circle, draw, minimum size=6.5mm, inner sep=0pt, font=\scriptsize},
+    pathn/.style={tn, draw=pathc, fill=pathc!15, very thick},
+    copn/.style={tn, draw=copc, very thick},
+    enc/.style={->, dashed, copc, thick},
+    up/.style={->, pathc, thick},
+    lbl/.style={font=\scriptsize, inner sep=1pt},
+}

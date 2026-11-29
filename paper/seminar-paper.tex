@@ -24,6 +24,7 @@
 \usepackage{acro}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\input{figures/update-styles}
 \DeclareRobustCommand{\compromisedicon}{\tikz[baseline={([yshift=0.25ex]c.south)}]\node[circle, fill=red!70!black, text=white, font=\fontsize{3.5}{3.5}\selectfont, inner sep=0pt, minimum size=0.85em] (c) {\faUnlock};}
 
 
@@ -208,6 +209,20 @@ After sending and receiving, each party performs one ratchet step $\mathsf{ck}_i
 This ratchet step provides \ac{FS} as in the Double Ratchet Algorithm, but unlike it, Sender Keys are missing a second ratchet (\Cref{sec:dh-ratchet}) that introduces new randomness.
 This missing ratchet means \ac{PCS} can only be achieved by each member creating new sender keys and redistributing them to every other member (\Cref{fig:update-sk})~\cite{balbasWhatsUppSenderKeys2023}.
 
+\begin{figure}[!t]
+    \centering
+    \input{figures/update-sk}
+    \caption{
+        \emph{Sender Keys update.}
+        A updates their key in a group of size $n=4$, shown directly after the update.
+        A's chain key is ratcheted on every message.
+        A replaces the current chain key by distributing a fresh chain key over the pairwise channels.
+        This only heals A's key.
+        Adapted from~\cite{perrinDoubleRatchetAlgorithm}.
+        }
+    \label{fig:update-sk}
+\end{figure}
+
 Adding a new member requires everyone in the group to share their sender keys with the newcomer, requiring one ciphertext each to be exchanged for $\mathcal{O}(n)$ ciphertexts in total~\cite{balbasWhatsUppSenderKeys2023,albrechtFormalAnalysisMultidevice2025}.
 This addition complies with our notion of Confidentiality: because of the described \ac{FS}, the newcomer cannot decrypt old messages.
 Removing, on the other hand, requires a complete rekey, meaning every member needs to create new sender keys and distribute them to every other member, which takes $n(n-1) \in \mathcal{O}(n^2)$ ciphertexts in total~\cite{albrechtFormalAnalysisMultidevice2025,balbasWhatsUppSenderKeys2023}.
@@ -254,33 +269,19 @@ Only one ciphertext per layer is required, because members that can decrypt one 
 \ac{FS} between epochs rests on deleting old private keys and a ratchet (same principle as the symmetric ratchet in \Cref{sec:sym-ratchet})~\cite{barnesMessagingLayerSecurity2023,alwenInsiderSecurityMLS2022}.
 It takes in a secret derived from the previous group key and current root secret to derive the next group key for each epoch, simplified as $\mathsf{gk}_{t+1} = \mathrm{KDF}(\mathsf{gk}_t, s_{\mathrm{root}})$ (\Cref{fig:update-treekem})~\cite{barnesMessagingLayerSecurity2023}.
 
-\begin{figure*}[!t]
+\begin{figure}[!t]
     \centering
-    \input{figures/update-comparison}
-    \par
-    \begin{minipage}[t]{\columnwidth}
-        \caption{%
-            \emph{Sender Keys update.}
-            A updates their key in a group of size $n=4$, shown directly after the update.
-            A's chain key is ratcheted on every message.
-            On an update, A replaces the current chain key by distributing a fresh chain key over the pairwise channels.
-            Notably, this only heals A's key.
-            Adapted from~\cite{perrinDoubleRatchetAlgorithm}.
+    \input{figures/update-treekem}
+    \caption{
+        \emph{TreeKEM update.}
+        A updates their key in a group of size $n=4$, shown directly after the update.
+        The group key is ratcheted on every epoch.
+        A replaces their leaf key pair and chooses a new random secret, from which new path secrets are derived upwards.
+        Requiring only $\mathcal{O}(\log n)$ ciphertexts, this update heals the group from a compromise of A.
+        Adapted from~\cite{barnesMessagingLayerSecurity2023}.
         }
-        \label{fig:update-sk}
-    \end{minipage}\hfill
-    \begin{minipage}[t]{\columnwidth}
-        \caption{%
-            \emph{TreeKEM update.}
-            A updates their key in a group of size $n=4$, shown directly after the update.
-            The group key is ratcheted on every epoch.
-            A replaces their leaf key pair and chooses a new random secret, from which new path secrets are derived upwards.
-            Requiring only $\mathcal{O}(\log n)$ ciphertexts, this update heals the group from a compromise of A.
-            Adapted from~\cite{barnesMessagingLayerSecurity2023}.
-        }
-        \label{fig:update-treekem}
-    \end{minipage}
-\end{figure*}
+    \label{fig:update-treekem}
+\end{figure}
 
 To allow members to be added while they are not reachable, they must have previously published a KeyPackage containing their public key (like the prekey bundle in two-party messaging, see \Cref{sec:setup}), which is then used to create a new leaf node~\cite{barnesMessagingLayerSecurity2023}.
 The new member is then sent the group key of the new epoch, encrypted with their KeyPackage's key~\cite{barnesMessagingLayerSecurity2023}, thus joining the group, after this operation has been committed, in just $\mathcal{O}(1)$ exchanged ciphertexts~\cite{barnesMessagingLayerSecurity2023}.
@@ -320,50 +321,6 @@ It is important to note that this does not immediately grant an attacker the gro
 Alwen et al.~\cite{alwenSecurityAnalysisImprovements2020} proposed a modified version of TreeKEM, later called rTreeKEM~\cite{kleinKeepDirtTainted2021}, that addresses this weakness.
 They employ \ac{UPKE} that allows for private keys to be updated every time they are used~\cite{alwenSecurityAnalysisImprovements2020}.
 This provides optimal \ac{FS}, as a key is replaced the moment it is used~\cite{alwenSecurityAnalysisImprovements2020}.
-
-\begin{table*}[!t]
-    \centering
-    \caption{Comparison of Group Messaging Protocols}
-    \label{tab:comparison}
-    \begin{tabular}{lcccccccccccc}
-        \toprule
-        & \multicolumn{4}{c}{Security} & \multicolumn{8}{c}{Cost (ciphertexts, $\mathcal{O}(\cdot)$)} \\
-        \cmidrule(lr){2-5} \cmidrule(lr){6-13}
-        & & & & & \multicolumn{2}{c}{Add} & \multicolumn{2}{c}{Remove} & \multicolumn{2}{c}{Update} & & \\
-        \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
-        Scheme & FS & PCS & Consistency & Ordering by & best & worst & best & worst & best & worst & Send & Receive \\
-        \midrule
-        \rowcolor{gray!20} \multicolumn{13}{l}{\textbf{Pairwise channels}} \\
-        Client-Side Fanout~\cite{cohn-gordonEndstoEndsEncryptionAsynchronous2018} & \CIRCLE & \CIRCLE & \Circle & None & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$0$} & \multicolumn{2}{c}{--} & $n$ & $1$ \\
-        Sender Keys~\cite{balbasWhatsUppSenderKeys2023} & \CIRCLE & \LEFTcircle & \Circle & DS & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n^2$} & \multicolumn{2}{c}{$n$} & $1$ & $1$ \\
-        \midrule
-        \rowcolor{gray!20} \multicolumn{13}{l}{\textbf{Tree-based CGKA}} \\
-        TreeKEM (MLS)~\cite{barnesMessagingLayerSecurity2023} & \LEFTcircle & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$1$} & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
-        Tainted TreeKEM~\cite{kleinKeepDirtTainted2021} & \LEFTcircle & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$\log n$} & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
-        rTreeKEM~\cite{alwenSecurityAnalysisImprovements2020} & \CIRCLE & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$1$} & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
-        P-Act-Rob~\cite{alwenContinuousGroupKey2020} & \CIRCLE & \CIRCLE & \CIRCLE & DS & $\log n$ & $n$ & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
-        DeCAF~\cite{alwenDeCAFDecentralizableCGKA2024} & \LEFTcircle & \CIRCLE & \LEFTcircle & Consensus & $\log n$ & $n$ & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
-        \midrule
-        \rowcolor{gray!20} \multicolumn{13}{l}{\textbf{Other CGKA}} \\
-        Chained CmPKE~\cite{hashimotoConcreteTreatmentEfficient2021} & \LEFTcircle & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$1$} & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n$} & $1$ & $1$ \\
-        DCGKA~\cite{weidnerKeyAgreementDecentralized2021} & \CIRCLE & \CIRCLE & \LEFTcircle & Local & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n$} & $1$ & $1$ \\
-        \bottomrule
-    \end{tabular}
-
-    \vspace{1ex}
-    \parbox{0.97\textwidth}{\footnotesize
-        Costs are the total number of ciphertexts required to perform an operation in $\mathcal{O}(\cdot)$.
-        A single centered value applies to both best and worst case.
-
-        Update refers to a member updating their own keying material, not a full rekey.
-
-        \vspace{0.5ex}
-        \begin{tabular}{@{}llll@{}}
-            FS and PCS: & \Circle: not provided & \LEFTcircle: only weakly provided & \CIRCLE: provided \\
-            Consistency (assuming group changes are ordered correctly): & \Circle: the DS can split the group & \LEFTcircle: only a malicious member can & \CIRCLE: neither can \\
-        \end{tabular}
-    }
-\end{table*}
 
 \section{Protecting Against Misbehaving Peers}\label{sec:misbehavior}
 So far, we have primarily considered external adversaries.
@@ -412,6 +369,50 @@ However, this does not prevent non-admins from creating inconsistent commits, sp
 Good security guarantees alone do not make a protocol deployable.
 In the following, we discuss its complexity (\Cref{sec:complexity}) and how it depends on the \ac{DS} (\Cref{sec:ds-dependence}).
 We also briefly discuss legislative requirements when it comes to interoperability and its challenges (\Cref{sec:interop}), and post-quantum readiness (\Cref{sec:pq}).
+
+\begin{table*}[!t]
+    \centering
+    \caption{Comparison of Group Messaging Protocols}
+    \label{tab:comparison}
+    \begin{tabular}{lcccccccccccc}
+        \toprule
+        & \multicolumn{4}{c}{Security} & \multicolumn{8}{c}{Cost (ciphertexts, $\mathcal{O}(\cdot)$)} \\
+        \cmidrule(lr){2-5} \cmidrule(lr){6-13}
+        & & & & & \multicolumn{2}{c}{Add} & \multicolumn{2}{c}{Remove} & \multicolumn{2}{c}{Update} & & \\
+        \cmidrule(lr){6-7} \cmidrule(lr){8-9} \cmidrule(lr){10-11}
+        Scheme & FS & PCS & Consistency & Ordering by & best & worst & best & worst & best & worst & Send & Receive \\
+        \midrule
+        \rowcolor{gray!20} \multicolumn{13}{l}{\textbf{Pairwise channels}} \\
+        Client-Side Fanout~\cite{cohn-gordonEndstoEndsEncryptionAsynchronous2018} & \CIRCLE & \CIRCLE & \Circle & None & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$0$} & \multicolumn{2}{c}{--} & $n$ & $1$ \\
+        Sender Keys~\cite{balbasWhatsUppSenderKeys2023} & \CIRCLE & \LEFTcircle & \Circle & DS & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n^2$} & \multicolumn{2}{c}{$n$} & $1$ & $1$ \\
+        \midrule
+        \rowcolor{gray!20} \multicolumn{13}{l}{\textbf{Tree-based CGKA}} \\
+        TreeKEM (MLS)~\cite{barnesMessagingLayerSecurity2023} & \LEFTcircle & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$1$} & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
+        Tainted TreeKEM~\cite{kleinKeepDirtTainted2021} & \LEFTcircle & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$\log n$} & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
+        rTreeKEM~\cite{alwenSecurityAnalysisImprovements2020} & \CIRCLE & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$1$} & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
+        P-Act-Rob~\cite{alwenContinuousGroupKey2020} & \CIRCLE & \CIRCLE & \CIRCLE & DS & $\log n$ & $n$ & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
+        DeCAF~\cite{alwenDeCAFDecentralizableCGKA2024} & \LEFTcircle & \CIRCLE & \LEFTcircle & Consensus & $\log n$ & $n$ & $\log n$ & $n$ & $\log n$ & $n$ & $1$ & $1$ \\
+        \midrule
+        \rowcolor{gray!20} \multicolumn{13}{l}{\textbf{Other CGKA}} \\
+        Chained CmPKE~\cite{hashimotoConcreteTreatmentEfficient2021} & \LEFTcircle & \CIRCLE & \LEFTcircle & DS & \multicolumn{2}{c}{$1$} & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n$} & $1$ & $1$ \\
+        DCGKA~\cite{weidnerKeyAgreementDecentralized2021} & \CIRCLE & \CIRCLE & \LEFTcircle & Local & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n$} & \multicolumn{2}{c}{$n$} & $1$ & $1$ \\
+        \bottomrule
+    \end{tabular}
+
+    \vspace{1ex}
+    \parbox{0.97\textwidth}{\footnotesize
+        Costs are the total number of ciphertexts required to perform an operation in $\mathcal{O}(\cdot)$.
+        A single centered value applies to both best and worst case.
+
+        Update refers to a member updating their own keying material, not a full rekey.
+
+        \vspace{0.5ex}
+        \begin{tabular}{@{}llll@{}}
+            FS and PCS: & \Circle: not provided & \LEFTcircle: only weakly provided & \CIRCLE: provided \\
+            Consistency (assuming group changes are ordered correctly): & \Circle: the DS can split the group & \LEFTcircle: only a malicious member can & \CIRCLE: neither can \\
+        \end{tabular}
+    }
+\end{table*}
 
 \subsection{Complexity}\label{sec:complexity}
 As \Cref{tab:comparison} shows, sending and receiving are cheap in all protocols except client-side fanout.

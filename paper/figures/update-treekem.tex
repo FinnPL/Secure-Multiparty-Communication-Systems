@@ -1,0 +1,27 @@
+\begin{tikzpicture}[x=13mm, y=7mm]
+    % ratchet tree with A's new path
+    \node[pathn] (A) at (0,0) {A};
+    \node[copn] (B) at (1,0) {B};
+    \node[tn] (C) at (2,0) {C};
+    \node[tn] (D) at (3,0) {D};
+    \node[pathn] (AB) at (0.5,1) {};
+    \node[copn] (CD) at (2.5,1) {};
+    \node[pathn] (R) at (1.5,2) {};
+    \draw (A) -- (AB) -- (B) (C) -- (CD) -- (D) (AB) -- (R) -- (CD);
+    \node[lbl, text=pathc, left=1mm of A, align=right] {fresh leaf\\key pair};
+    \node[lbl, text=pathc, left=1mm of AB] {$s_1$ random};
+    \node[lbl, text=pathc, left=1mm of R] {$s_{\mathrm{root}} = s_2 = \mathrm{KDF}(s_1)$};
+    \draw[up] (AB) -- (R);
+    \draw[enc] (AB) to[bend left=20] node[lbl, right, pos=.25, xshift=1mm, yshift=1mm] {$\mathrm{Enc}_{\mathsf{pk}_B}(s_1)$} (B);
+    \draw[enc] (R) to[bend left=20] node[lbl, right, pos=.75, xshift=1mm] {$\mathrm{Enc}_{\mathsf{pk}_{CD}}(s_2)$} (CD);
+    \node[lbl, text=copc, right=1mm of D, align=left] {$\log_2 n$\\ciphertexts};
+    % epoch ratchet above the root
+    \node[kdf] (K) at (1.5,3.5) {KDF};
+    \node[gone] (g0) at (-0.9,3.5) {$\mathsf{gk}_t$};
+    \node[now] (g1) at (3.5,3.5) {$\mathsf{gk}_{t+1}$};
+    \draw[->, oldc] (g0) -- (K);
+    \draw[->, pathc] (K) -- (g1);
+    \draw[up] (R) -- node[lbl, right] {$s_{\mathrm{root}}$} (K);
+    \node[lbl, below=1mm of g0, text=oldc, align=center] {epoch $t$\\deleted (FS)};
+    \node[lbl, below=1mm of g1, text=pathc, align=center] {epoch $t{+}1$\\fresh $s_{\mathrm{root}}$ (PCS)};
+\end{tikzpicture}
