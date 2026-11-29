@@ -371,7 +371,7 @@ Modern group communication protocols also need to consider misbehaving peers and
 Under this threat model, Confidentiality is no longer considered, as group members are allowed to decrypt all group messages, and it is impossible to avoid impersonation by an active attacker possessing stolen state.
 We instead focus on maintaining Consistency and Availability, first discussing the safeguards of \ac{MLS} (\Cref{sec:mls-safeguards}), inconsistent commits (\Cref{sec:inconsistent}), and group administration (\Cref{sec:admin}).
 
-\subsection{Insider-Secure TreeKEM}\label{sec:mls-safeguards}
+\subsection{Safeguards in MLS}\label{sec:mls-safeguards}
 \ac{MLS} implements safeguards against misbehaving peers; many of them were highlighted by Alwen et al.~\cite{alwenInsiderSecurityMLS2022}.
 A possible attack is impersonating another group member.
 In TreeKEM, signatures are used on messages to prevent this~\cite{alwenInsiderSecurityMLS2022}.
@@ -400,7 +400,7 @@ In P-Act-Rob, a committer always needs to update their path and their tainted no
 When achieving this level of insider security is necessary but higher costs are not acceptable, a protocol could require at least one member below each copath node to acknowledge a commit~\cite{barnesMessagingLayerSecurity2023}, at the cost of asynchrony.
 
 \subsection{Group Administration}\label{sec:admin}
-\ac{MLS} lets any member add others to or remove others from the group~\cite{barnesMessagingLayerSecurity2023}; thus, a malicious member can arbitrarily add other members or, e.g., remove every other member from the group.
+\ac{MLS} lets any member add others to or remove others from the group~\cite{barnesMessagingLayerSecurity2023}; thus, a malicious member can arbitrarily add other members or, e.g., remove every other member from the group, violating Availability.
 Therefore, a set of policies is required that restricts these actions~\cite{beurdoucheMessagingLayerSecurity2025}.
 \ac{MLS} requires such policies to be enforced by either the \ac{DS}, which then needs to be trusted to do so, or each client, which could lead to an inconsistent state if they disagree~\cite{beurdoucheMessagingLayerSecurity2025}.
 
@@ -453,7 +453,7 @@ Because members update concurrently and thus use the same keys multiple times, t
 DeCAF still requires a total ordering of protocol messages~\cite{alwenDeCAFDecentralizableCGKA2024}; DCGKA~\cite{weidnerKeyAgreementDecentralized2021} removes this requirement.
 Like Sender Keys, it uses pairwise channels to distribute keying material for a per-member ratchet~\cite{weidnerKeyAgreementDecentralized2021}.
 It differs in the update process: one member distributes a new secret over pairwise channels; then every other member updates their own ratchet using it and then broadcasts an acknowledgment~\cite{weidnerKeyAgreementDecentralized2021}.
-This does not require total ordering by any \ac{DS}, as a member's ratchet is only updated on their own broadcast~\cite{weidnerKeyAgreementDecentralized2021}.
+No ordering by the \ac{DS} is needed, as a member's ratchet is only updated on their own broadcast~\cite{weidnerKeyAgreementDecentralized2021}.
 Members can heal with a single update~\cite{weidnerKeyAgreementDecentralized2021}, in contrast to Sender Keys, which require that every member updates~\cite{balbasWhatsUppSenderKeys2023,weidnerKeyAgreementDecentralized2021}.
 As only one ciphertext is distributed to every member, this comes down to a total of $\mathcal{O}(n)$ ciphertexts~\cite{weidnerKeyAgreementDecentralized2021}.
 Because they are all sent by one member and not cross-checked, that member could split the group by sending different secrets to different members~\cite{weidnerKeyAgreementDecentralized2021}.
