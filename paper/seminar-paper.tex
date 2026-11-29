@@ -64,7 +64,7 @@
 
 \begin{document}
 
-\title{Secure Multiparty Communication Systems}
+\title{Secure Group Messaging: Comparing Sender Keys, MLS, and Proposed Alternatives}
 
 \author{\IEEEauthorblockN{Finn Paul Lippok}
 \IEEEauthorblockA{\textit{Seminar on Internet Technology} \\
@@ -178,7 +178,7 @@ From that and the current root key $\mathsf{rk}$, a new shared root key and chai
 The new private key $\mathsf{sk}_A'$ remains unknown to an attacker, thus providing the required freshness for \ac{PCS} (\Cref{sec:pcs}).
 The channel has healed after the compromised party has generated a new \ac{DH} key pair and announced the public key~\cite{perrinDoubleRatchetAlgorithm}.
 
-\section{Techniques in Current Systems}\label{sec:techniques}
+\section{Approaches to Group Messaging}\label{sec:techniques}
 While the Signal Protocol secures two-party communication, groups additionally require handling membership and scalability.
 We first introduce techniques based on pairwise channels (\Cref{sec:pairwise}) and then go into detail on the current research direction of \ac{CGKA} (\Cref{sec:cgka}), with a focus on tree-based approaches.
 
