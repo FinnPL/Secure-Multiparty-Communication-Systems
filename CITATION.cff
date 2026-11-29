@@ -11,11 +11,11 @@ url: "https://finnpl.github.io/Secure-Multiparty-Communication-Systems/paper/sem
 abstract: >-
   Group messaging is used at a huge scale, but upholding strong security notions as in two-party communication while accommodating offline members and group changes is an ongoing effort.
   This paper compares deployed protocols such as Sender Keys (Signal and WhatsApp) and MLS (Discord, RCS) with currently proposed improved protocols and variants against a shared threat model and security goals.
-  We also consider the practicality of deployment of these protocols and how misbehaving peers can affect groups.
-  Our analysis shows shortcomings in current protocols, such as Sender Keys' weak notion of PCS requiring a full rekey that costs O(n^2) ciphertexts, while Continuous Group-Key Agreement heals much more cheaply.
-  Even though the worst-case linear cost of currently practical protocols cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
-  Preventing misbehaving peers from splitting groups is possible, but only at higher cost using Zero-Knowledge proofs.
-  No one improved protocol wins everywhere; cost can be reduced significantly when trusting the Delivery Service for ordering is acceptable for a deployment's threat model.
+  We also consider how misbehaving peers can affect groups and the practicality of deployment of these protocols.
+  Our analysis shows shortcomings in current protocols, such as Sender Keys' weak notion of PCS requiring a full rekey that takes O(n^2) ciphertexts, while Continuous Group-Key Agreement heals much more cheaply.
+  Preventing misbehaving peers from splitting groups is possible, but only at higher computational overhead and larger commits using Zero-Knowledge proofs.
+  Even though the worst-case linear complexity of protocols such as MLS cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
+  Which improved protocol fits depends on the threat model; the number of ciphertexts per operation can be reduced significantly when trusting the Delivery Service for ordering is acceptable.
 keywords:
   - "secure group messaging"
   - "continuous group key agreement"

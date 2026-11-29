@@ -103,7 +103,7 @@ To address these gaps, researchers have proposed improved protocols~\cite{alwenS
 
 We seek to give a clear understanding of the functionality of both deployed and proposed protocols and give an overview of their current security guarantees as well as their shortcomings (\Cref{sec:techniques}).
 In contrast to prior work, we compare all protocols on a shared definition of security goals and threat model, summarizing our findings in \Cref{tab:comparison}, which shows the trade-offs between security guarantees, reliance on the Delivery Service, and complexity.
-This paper explores how they protect against misbehaving peers (\Cref{sec:misbehavior}), focuses on the practicality of deploying them (\Cref{sec:practicality}) and discusses recommendations for different scenarios, including \ac{M2M} communication (\Cref{sec:discussion}).
+This paper explores how they protect against misbehaving peers (\Cref{sec:misbehavior}), focuses on the practicality of deploying them (\Cref{sec:practicality}), and discusses recommendations for different scenarios, including \ac{M2M} communication (\Cref{sec:discussion}).
 
 \section{Background}\label{sec:background}
 To accurately compare protocols, we require a well-defined threat model (\Cref{sec:threat-model}) and shared security goals (\Cref{sec:goals}).
@@ -111,7 +111,7 @@ Because many group messaging protocols are built on the foundation of two-party 
 
 \subsection{Threat Model}\label{sec:threat-model}
 We consider a group messaging setting and threat model shared by most analyzed works.
-Group members exchange messages via a \ac{DS} and can verify each other's public keys from a trusted \ac{AS}~\cite{beurdoucheMessagingLayerSecurity2025} (\Cref{fig:system-model}).
+Members exchange messages via a \ac{DS} and verify each other's public keys from a trusted \ac{AS}~\cite{beurdoucheMessagingLayerSecurity2025} (\Cref{fig:system-model}).
 \begin{figure}[!t]
     \centering
     \input{figures/system-model}
@@ -132,13 +132,13 @@ An active adversary can use the compromised secrets by participating in the prot
 We also consider legitimate group members who act maliciously and can deviate from the protocol~\cite{alwenInsiderSecurityMLS2022,weidnerKeyAgreementDecentralized2021} (see \Cref{sec:misbehavior}).
 
 \subsection{Security Goals}\label{sec:goals}
-We adopt the goals stated by the analyzed works~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}, considering three scenarios: membership changes (Confidentiality), a member's state being compromised (Forward Secrecy, Post-Compromise Security), and a misbehaving \ac{DS} or insider (Authentication, Consistency, and Availability; see \Cref{sec:misbehavior,sec:ds-dependence}).
-Group membership and metadata privacy are out of scope.
+We adopt the goals stated by the analyzed works~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021,alwenContinuousGroupKey2020}, considering three scenarios: membership changes (Confidentiality), a member's state being compromised (Forward Secrecy, Post-Compromise Security), and a misbehaving \ac{DS} or insider (Authentication, Consistency, and Availability; \Cref{sec:misbehavior,sec:ds-dependence}).
+Membership and metadata privacy are out of scope.
 
 \subsubsection{Confidentiality}
 Sent group messages should only be decryptable by current members of the group.
 In particular, this means that new group members cannot decrypt messages sent before they joined and can no longer decrypt messages sent after they left.
-In the group key management literature, these two properties have been called Backward and Forward Secrecy~\cite{kimTreebasedGroupKey2004,prantlSurveySecureGroup2022}; we instead use \ac{FS} in the sense of the secure-messaging literature~\cite{barnesMessagingLayerSecurity2023,weidnerKeyAgreementDecentralized2021} (see \Cref{sec:fs}).
+In the group key management literature, these two properties have been called Backward and Forward Secrecy~\cite{kimTreebasedGroupKey2004,prantlSurveySecureGroup2022}; we instead use \ac{FS} in the sense of the secure-messaging literature~\cite{barnesMessagingLayerSecurity2023,weidnerKeyAgreementDecentralized2021}.
 
 \subsubsection{Forward Secrecy}\label{sec:fs}
 \ac{FS} is met if, after a member's state is compromised, all old, already decrypted messages stay secure~\cite{barnesMessagingLayerSecurity2023,weidnerKeyAgreementDecentralized2021}.
@@ -150,7 +150,7 @@ We describe a member's state as healed after such a protocol step that guarantee
 
 \subsubsection{Authentication}
 Group members should be able to verify the genuineness of a message and its sender~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021}, meaning it should not be possible for other group members, the \ac{DS}, or other identities to impersonate a group member~\cite{roslerMoreLessEndtoEnd2018,weidnerKeyAgreementDecentralized2021,alwenInsiderSecurityMLS2022}.
-It should also only be possible for current group members to send messages that are accepted by other group members~\cite{roslerMoreLessEndtoEnd2018,weidnerKeyAgreementDecentralized2021}.
+It should only be possible for current group members to send messages that are accepted by other members~\cite{roslerMoreLessEndtoEnd2018,weidnerKeyAgreementDecentralized2021}.
 \subsubsection{Consistency}
 Group members should eventually agree on the group membership and group key, regardless of the order in which messages arrive~\cite{weidnerKeyAgreementDecentralized2021}.
 Thus, it should not be possible for a single member or the \ac{DS} to permanently split the group~\cite{barnesMessagingLayerSecurity2023,beurdoucheMessagingLayerSecurity2025}.
@@ -171,19 +171,19 @@ In the first message, Alice includes the values Bob needs to derive the same roo
 \subsubsection{Symmetric-Key Ratchet}\label{sec:sym-ratchet}
 Alice and Bob use a \ac{KDF} to further derive sending and receiving chain keys. For each message they send or receive, they derive a one-time message key, used to encrypt or decrypt the message, and a new chain key: $(\mathsf{ck}^{(j+1)}, \mathsf{mk}^{(j)}) = \mathrm{KDF}(\mathsf{ck}^{(j)})$~\cite{perrinDoubleRatchetAlgorithm}.
 Because the \ac{KDF} is one-way and all old keys are deleted after use, an attacker that compromises the state of either or both parties cannot compute previous chain keys and thus cannot derive the keys used to encrypt old messages~\cite{perrinDoubleRatchetAlgorithm}.
-This one-wayness provides \ac{FS}. \ac{PCS}, on the other hand, is not provided because an attacker can advance the chain exactly as the legitimate parties do and thus derive all future keys~\cite{perrinDoubleRatchetAlgorithm,cohn-gordonPostcompromiseSecurity2016}.
+This one-wayness provides \ac{FS}. \ac{PCS}, on the other hand, is not provided because an attacker can advance the chain as the legitimate parties do and thus derive all future keys~\cite{perrinDoubleRatchetAlgorithm,cohn-gordonPostcompromiseSecurity2016}.
 \subsubsection{Diffie--Hellman Ratchet}\label{sec:dh-ratchet}
 Whenever the sending direction changes, the new sender includes a new ratchet public key in their message.
 From that and the current root key $\mathsf{rk}$, a new shared root key and chain key can be derived for the following messages, e.g., $(\mathsf{rk}', \mathsf{ck}) = \mathrm{KDF}(\mathsf{rk}, \mathrm{DH}(\mathsf{sk}_A', \mathsf{pk}_B))$ when Alice sends with the new ratchet key pair $(\mathsf{pk}_A', \mathsf{sk}_A')$~\cite{perrinDoubleRatchetAlgorithm}.
-The new private key $\mathsf{sk}_A'$ remains unknown to an attacker, thus providing the required freshness for \ac{PCS} (see \Cref{sec:pcs}).
-The channel has healed after the compromised party has generated a new \ac{DH} key pair and announced the new public key~\cite{perrinDoubleRatchetAlgorithm}.
+The new private key $\mathsf{sk}_A'$ remains unknown to an attacker, thus providing the required freshness for \ac{PCS} (\Cref{sec:pcs}).
+The channel has healed after the compromised party has generated a new \ac{DH} key pair and announced the public key~\cite{perrinDoubleRatchetAlgorithm}.
 
 \section{Techniques in Current Systems}\label{sec:techniques}
 While the Signal Protocol secures two-party communication, groups additionally require handling membership and scalability.
-We first introduce techniques directly based on pairwise channels (\Cref{sec:pairwise}) and then go into more detail on the current research direction of \ac{CGKA} (\Cref{sec:cgka}), with a focus on tree-based approaches.
+We first introduce techniques based on pairwise channels (\Cref{sec:pairwise}) and then go into detail on the current research direction of \ac{CGKA} (\Cref{sec:cgka}), with a focus on tree-based approaches.
 
 \subsection{Pairwise Channels}\label{sec:pairwise}
-Starting with the na\"{\i}ve approach of applying two-party end-to-end encryption to groups (\Cref{sec:fanout}), we then discuss the currently most widely adopted approach, Sender Keys (\Cref{sec:sender-keys}).
+Starting with the na\"{\i}ve approach of applying two-party end-to-end encryption to groups (\Cref{sec:fanout}), we discuss the most widely adopted approach, Sender Keys (\Cref{sec:sender-keys}).
 \subsubsection{Client-Side Fanout}\label{sec:fanout}
 The na\"{\i}ve approach to scaling the existing Signal Protocol to group chats is client-side fanout.
 By creating pairwise channels between all group members, a de facto group chat is formed~\cite{roslerMoreLessEndtoEnd2018,weidnerKeyAgreementDecentralized2021}.
@@ -225,7 +225,7 @@ This missing ratchet means \ac{PCS} can only be achieved by each member creating
 
 Adding a new member requires everyone in the group to share their sender keys with the newcomer, requiring one ciphertext each to be exchanged for $\mathcal{O}(n)$ ciphertexts in total~\cite{balbasWhatsUppSenderKeys2023,albrechtFormalAnalysisMultidevice2025}.
 This addition complies with our notion of Confidentiality: because of the described \ac{FS}, the newcomer cannot decrypt old messages.
-Removing, on the other hand, requires a complete rekey, meaning every member needs to create new sender keys and distribute them to every other member, which takes $n(n-1) \in \mathcal{O}(n^2)$ ciphertexts in total~\cite{albrechtFormalAnalysisMultidevice2025,balbasWhatsUppSenderKeys2023}.
+Removing, on the other hand, requires a complete rekey, meaning every member needs to create new sender keys and distribute them to every other member, which takes $n(n-1) \in \mathcal{O}(n^2)$ ciphertexts~\cite{albrechtFormalAnalysisMultidevice2025,balbasWhatsUppSenderKeys2023}.
 
 Because a complete rekey is implementation-dependent and often only done after a group member leaves, only a very weak form of \ac{PCS} is guaranteed~\cite{balbasWhatsUppSenderKeys2023}.
 Another weakness of relying on pairwise channels is that they also require multiple messages to be exchanged to fully heal~\cite{balbasWhatsUppSenderKeys2023}.
@@ -233,13 +233,13 @@ Because we assume that a state compromise also includes keys of these two-party 
 Sender Keys also do not uphold Consistency, as the \ac{DS} can forge membership changes~\cite{albrechtFormalAnalysisMultidevice2025} and only deliver them to part of the group, effectively splitting the group~\cite{balbasWhatsUppSenderKeys2023}.
 
 \subsection{Continuous Group-Key Agreement}\label{sec:cgka}
-\acf{CGKA} protocols' goal is to efficiently and securely derive a shared group key continuously through group changes.
+\ac{CGKA} protocols' goal is to efficiently and securely derive a shared group key continuously through group changes.
 Well-designed \acp{CGKA} improve upon the weakness of Sender Keys by no longer requiring a full rekey to achieve \ac{PCS}, allowing for cheaper healing.
 \subsubsection{Definitions}
 To describe \ac{CGKA}, we use definitions closely following the \ac{MLS} specification~\cite{barnesMessagingLayerSecurity2023} and the \ac{CGKA} syntax of Alwen et al.~\cite{alwenContinuousGroupKey2020}.
 The \emph{group key} is a shared secret key only known to all current members of the group.
 An \emph{epoch} is the group state comprising current group membership and current group key.
-Notably, epochs are ordered linearly, but all members might not be in the same epoch at a given time.
+Notably, epochs are ordered linearly, but not all members might be in the same epoch at a given time.
 \emph{Operations} change the group state, e.g., adding or removing a member and updating a member's own key to provide \ac{PCS}.
 We do not discuss other operations, such as ones required to create a group.
 A \emph{proposal} is a message containing a suggested operation.
@@ -254,7 +254,7 @@ Private keys, on the other hand, can only be known by members descending from th
 We first describe TreeKEM as used by \ac{MLS} (\Cref{sec:treekem-mls}) and then two proposed variants (\Cref{sec:tainted,sec:rtreekem}) that improve its efficiency and \ac{FS}, respectively.
 
 \paragraph{TreeKEM / MLS}\label{sec:treekem-mls}
-\acf{MLS}~\cite{barnesMessagingLayerSecurity2023} is an \ac{IETF} standard, which is deployed in Discord's voice and video chats~\cite{discord2024dave_spec} and the \ac{SMS} successor \ac{RCS}~\cite{gsma2025rcs_e2ee}.
+\ac{MLS}~\cite{barnesMessagingLayerSecurity2023} is an \ac{IETF} standard, which is deployed in Discord's voice and video chats~\cite{discord2024dave_spec} and the \ac{SMS} successor \ac{RCS}~\cite{gsma2025rcs_e2ee}.
 It uses a variant of TreeKEM~\cite{bhargavanTreeKEMAsynchronousDecentralizeda,solerAnalysisEfficiencyMessaging2025} as its \ac{CGKA} protocol.
 In the following, TreeKEM refers to this variant.
 
@@ -266,7 +266,7 @@ The new public keys can be broadcast in plaintext, while the secrets need to be 
 That only requires the member to encrypt each $s_j$ as $\mathrm{Enc}_{\mathsf{pk}_{c_j}}(s_j)$, with $c_j$ being the node's other child that is not part of the path, called the copath.
 Only one ciphertext per layer is required, because members that can decrypt one $s_j$ can, on their own, derive all others up to the root, resulting in $\mathcal{O}(\log n)$ ciphertexts for group size $n$~\cite{barnesMessagingLayerSecurity2023}.
 
-\ac{FS} between epochs rests on deleting old private keys and a ratchet (same principle as the symmetric ratchet in \Cref{sec:sym-ratchet})~\cite{barnesMessagingLayerSecurity2023,alwenInsiderSecurityMLS2022}.
+\ac{FS} between epochs rests on deleting old private keys and a ratchet (same principle as in \Cref{sec:sym-ratchet})~\cite{barnesMessagingLayerSecurity2023,alwenInsiderSecurityMLS2022}.
 It takes in a secret derived from the previous group key and current root secret to derive the next group key for each epoch, simplified as $\mathsf{gk}_{t+1} = \mathrm{KDF}(\mathsf{gk}_t, s_{\mathrm{root}})$ (\Cref{fig:update-treekem})~\cite{barnesMessagingLayerSecurity2023}.
 
 \begin{figure}[!t]
@@ -284,23 +284,22 @@ It takes in a secret derived from the previous group key and current root secret
 \end{figure}
 
 To allow members to be added while they are not reachable, they must have previously published a KeyPackage containing their public key (like the prekey bundle in two-party messaging, see \Cref{sec:setup}), which is then used to create a new leaf node~\cite{barnesMessagingLayerSecurity2023}.
-The new member is then sent the group key of the new epoch, encrypted with their KeyPackage's key~\cite{barnesMessagingLayerSecurity2023}, thus joining the group, after this operation has been committed, in just $\mathcal{O}(1)$ exchanged ciphertexts~\cite{barnesMessagingLayerSecurity2023}.
+The new member is then sent the group key of the new epoch, encrypted with their KeyPackage's key, thus joining the group in just $\mathcal{O}(1)$ exchanged ciphertexts~\cite{barnesMessagingLayerSecurity2023}.
 Note that at this point the new member is considered unmerged, as they do not know any other keys on their path.
 Until they have learned every key on their path, any update encrypted with the public key of an unmerged ancestor also needs to be separately encrypted for the new member~\cite{barnesMessagingLayerSecurity2023}.
 
 Removing a member requires every secret known to the removed member to be rotated in order to adhere to our notion of Confidentiality.
 The removal is implemented in two steps. First, every node on the removed member's path is blanked, essentially invalidating the key pair without generating a new one~\cite{barnesMessagingLayerSecurity2023}.
-In TreeKEM, blanks cannot be avoided, because the remover cannot replace those keys, since the remover is not supposed to know them if they are not their descendant.
-Second, because the root node cannot remain blank, as every epoch needs a group key, the remover needs to issue an update as described above~\cite{barnesMessagingLayerSecurity2023}.
+In TreeKEM, blanks cannot be avoided, because the remover cannot replace those keys, since the remover is not supposed to know them if not a descendant.
+Second, because the root node cannot remain blank, as every epoch needs a group key, the remover needs to issue an update~\cite{barnesMessagingLayerSecurity2023}.
 
 Crucially, inner nodes may remain blank until they get updated later on by another member~\cite{solerAnalysisEfficiencyMessaging2025}.
 If an update as described above occurs but a copath node $c_j$ is blanked, $s_j$ cannot be encrypted using its key~\cite{barnesMessagingLayerSecurity2023}.
 Thus, the updater needs to step down the copath to find the highest set of non-blanked nodes that cover all descendants and encrypt using their keys~\cite{barnesMessagingLayerSecurity2023}.
-In the worst case, every inner node is blanked, and the updater needs to step down to every leaf.
-This requires $\mathcal{O}(n)$ ciphertexts~\cite{solerAnalysisEfficiencyMessaging2025}.
+In the worst case, every inner node is blanked, and the updater needs to step down to every leaf, requiring $\mathcal{O}(n)$ ciphertexts~\cite{solerAnalysisEfficiencyMessaging2025}.
 
 \paragraph{Tainted TreeKEM}\label{sec:tainted}
-The degradation caused by blank nodes can be mitigated by avoiding creating them without compromising security.
+The degradation caused by blank nodes can be mitigated without compromising security by avoiding creating them.
 Klein et al. proposed Tainted TreeKEM~\cite{kleinKeepDirtTainted2021}, which no longer requires blanked nodes by allowing the remover to create tainted nodes with fresh key pairs instead.
 These tainted nodes can be used normally but need to be updated the moment the tainter updates or is removed.
 Tainting still provides comparable security, because if the tainter is compromised, the group key is compromised as well until the tainter updates, which at the same time would also update the tainted nodes~\cite{kleinKeepDirtTainted2021}.
@@ -309,29 +308,28 @@ Tainted TreeKEM shifts the complexity from other members performing updates, who
 These members now not only need to update their own path but also all their tainted nodes, which in the worst case is every inner node, thus requiring $\mathcal{O}(n)$ ciphertexts.
 The same holds when such a member gets removed.
 Adding a member also avoids unmerged leaves by requiring the creation of tainted nodes along the path of the new member, requiring $\mathcal{O}(\log n)$ ciphertexts upfront~\cite{kleinKeepDirtTainted2021}.
-But this avoids overhead on later updates that would have required extra encryptions for unmerged members~\cite{barnesMessagingLayerSecurity2023}.
+But tainting avoids overhead on later updates that would have required extra encryptions for unmerged members~\cite{barnesMessagingLayerSecurity2023}.
 For large groups, these trade-offs lower the average number of ciphertexts, because a blank node adds ciphertexts to many members' updates, while a tainted node only for the tainter~\cite{kleinKeepDirtTainted2021}.
 
 \paragraph{rTreeKEM}\label{sec:rtreekem}
-Besides its efficiency, TreeKEM also falls short of optimal \ac{FS}.
+Beyond efficiency, TreeKEM also falls short of optimal \ac{FS}.
 As shown by Alwen et al.~\cite{alwenSecurityAnalysisImprovements2020}, members keep the private keys of inner nodes until they get updated.
 Thus, if a member is compromised, all path secrets from the compromised member's last update onward can be decrypted retroactively, including the root secret $s_{\mathrm{root}}$~\cite{alwenSecurityAnalysisImprovements2020}.
-It is important to note that this does not immediately grant an attacker the group key, because of the aforementioned ratchet $\mathsf{gk}_{t+1} = \mathrm{KDF}(\mathsf{gk}_t, s_{\mathrm{root}})$, but if a previous compromise has leaked the group key, an attacker can potentially derive group keys in that time frame~\cite{alwenInsiderSecurityMLS2022}.
+This leak does not immediately grant an attacker the group key, because of the aforementioned ratchet $\mathsf{gk}_{t+1} = \mathrm{KDF}(\mathsf{gk}_t, s_{\mathrm{root}})$, but if a previous compromise has leaked the group key, an attacker can potentially derive group keys in that time frame~\cite{alwenInsiderSecurityMLS2022}.
 
 Alwen et al.~\cite{alwenSecurityAnalysisImprovements2020} proposed a modified version of TreeKEM, later called rTreeKEM~\cite{kleinKeepDirtTainted2021}, that addresses this weakness.
-They employ \ac{UPKE} that allows for private keys to be updated every time they are used~\cite{alwenSecurityAnalysisImprovements2020}.
-This provides optimal \ac{FS}, as a key is replaced the moment it is used~\cite{alwenSecurityAnalysisImprovements2020}.
+They employ \ac{UPKE}, which allows for private keys to be updated every time they are used, thus providing optimal \ac{FS}~\cite{alwenSecurityAnalysisImprovements2020}.
 
 \section{Protecting Against Misbehaving Peers}\label{sec:misbehavior}
 So far, we have primarily considered external adversaries.
 Modern group communication protocols also need to consider misbehaving peers and active attackers after a state compromise of a group member.
-Under this threat model, Confidentiality is no longer considered, as group members are allowed to decrypt all group messages, and it is impossible to avoid impersonation by an active attacker possessing stolen state.
+Under this threat model, Confidentiality is no longer considered, as group members are allowed to decrypt all group messages.
 We instead focus on maintaining Consistency and Availability, first discussing the safeguards of \ac{MLS} (\Cref{sec:mls-safeguards}), inconsistent commits (\Cref{sec:inconsistent}), and group administration (\Cref{sec:admin}).
 
 \subsection{Safeguards in MLS}\label{sec:mls-safeguards}
 \ac{MLS} implements safeguards against misbehaving peers; many of them were highlighted by Alwen et al.~\cite{alwenInsiderSecurityMLS2022}.
 A possible attack is impersonating another group member.
-In TreeKEM, signatures are used on messages to prevent this attack~\cite{alwenInsiderSecurityMLS2022}.
+In \ac{MLS}, signatures are used on messages to prevent this attack~\cite{alwenInsiderSecurityMLS2022}.
 But because signature keys are not rotated regularly, an active attacker could impersonate a member after a state compromise and, e.g., remove other members in their name~\cite{alwenInsiderSecurityMLS2022}.
 This weakness was fixed by requiring the use of a \ac{MAC} using a key derived from the root secret on unencrypted messages~\cite{alwenInsiderSecurityMLS2022,barnesMessagingLayerSecurity2023}.
 
@@ -342,9 +340,9 @@ This split was made detectable by making the group key also depend on the commit
 \subsection{Inconsistent Commits}\label{sec:inconsistent}
 The issue of insiders being able to split the group by creating malicious commits runs deeper, even without a colluding \ac{DS}~\cite{alwenInsiderSecurityMLS2022}.
 A group member performing an update can encrypt unrelated secrets to different copath nodes~\cite{barnesMessagingLayerSecurity2023}.
-This is not detectable by the \ac{DS}~\cite{beurdoucheMessagingLayerSecurity2025}, and any individual member can only check the validity of their own secret~\cite{alwenContinuousGroupKey2020,barnesMessagingLayerSecurity2023}.
+This inconsistency is not detectable by the \ac{DS}~\cite{beurdoucheMessagingLayerSecurity2025}, and any individual member can only check the validity of their own secret~\cite{alwenContinuousGroupKey2020,barnesMessagingLayerSecurity2023}.
 As a result, some members simply move forward to the next epoch while others reject the commit, thus splitting the group~\cite{alwenInsiderSecurityMLS2022,barnesMessagingLayerSecurity2023}.
-Because no other entity can realize the split, the rest of the group just continues with the next epochs~\cite{barnesMessagingLayerSecurity2023}, making recovery (which is left to the application layer~\cite{barnesMessagingLayerSecurity2023,beurdoucheMessagingLayerSecurity2025}) even more complicated.
+Because no other entity can detect the split, the rest of the group just continues with the next epochs~\cite{barnesMessagingLayerSecurity2023}, making recovery (which is left to the application layer~\cite{barnesMessagingLayerSecurity2023,beurdoucheMessagingLayerSecurity2025}) even more complicated.
 Recovering from a split is also not safe, as it requires trusting the new group state sent by another member, who could have modified it~\cite{beurdoucheMessagingLayerSecurity2025}.
 
 \ac{MLS} currently has no way to prevent these attacks~\cite{alwenInsiderSecurityMLS2022,barnesMessagingLayerSecurity2023}.
@@ -361,9 +359,9 @@ When achieving this level of insider security is necessary but the proof overhea
 Therefore, a set of policies is required that restricts these actions~\cite{beurdoucheMessagingLayerSecurity2025}.
 \ac{MLS} requires such policies to be enforced by either the \ac{DS}, which then needs to be trusted to do so, or each client, which could lead to an inconsistent state if they disagree~\cite{beurdoucheMessagingLayerSecurity2025}.
 
-\ac{ACGKA} extends \ac{CGKA} in a way that only allows admins to control membership~\cite{balbasCryptographicAdministrationSecure}.
+\acl{ACGKA} extends \ac{CGKA} in a way that only allows admins to control membership~\cite{balbasCryptographicAdministrationSecure}.
 All members verify whether group changes include a valid admin signature before accepting them~\cite{balbasCryptographicAdministrationSecure}.
-However, this does not prevent non-admins from creating inconsistent commits, splitting the group~\cite{balbasCryptographicAdministrationSecure}.
+This check does not prevent non-admins from creating inconsistent commits, splitting the group~\cite{balbasCryptographicAdministrationSecure}.
 
 \section{Practicality of Deployment}\label{sec:practicality}
 Good security guarantees alone do not make a protocol deployable.
@@ -417,13 +415,13 @@ We also briefly discuss legislative requirements when it comes to interoperabili
 \subsection{Complexity}\label{sec:complexity}
 As \Cref{tab:comparison} shows, sending and receiving are cheap in all protocols except client-side fanout.
 Protocols mainly differ in group operations, which often comes down to the update complexity, as updates are often required for other group operations to maintain \ac{FS} and \ac{PCS}~\cite{barnesMessagingLayerSecurity2023}.
-However, \Cref{tab:comparison} only measures the count of ciphertexts of an operation's best and worst case, ignoring how often those cases actually occur as well as non-cryptographic overhead~\cite{solerAnalysisEfficiencyMessaging2025} (\Cref{sec:best-worst}), and how many ciphertexts each member needs to download (\Cref{sec:bandwidth}).
+\Cref{tab:comparison} only measures the count of ciphertexts of an operation's best and worst case, ignoring how often those cases occur as well as non-cryptographic overhead~\cite{solerAnalysisEfficiencyMessaging2025} (\Cref{sec:best-worst}), and how many ciphertexts each member needs to download (\Cref{sec:bandwidth}).
 
 \paragraph{Best vs.\ Worst Case}\label{sec:best-worst}
 TreeKEM's worst case might seem unlikely, as it requires all inner nodes to be blanked~\cite{solerAnalysisEfficiencyMessaging2025,auerbachContinuousGroupKeyAgreement2025}, but blanks are also caused by update proposals~\cite{barnesMessagingLayerSecurity2023,auerbachContinuousGroupKeyAgreement2025}.
 In detail, if a member only updates their leaf, the committer cannot replace their path; thus, to keep the guarantee that a member heals after updating, the nodes on the path need to be blanked~\cite{barnesMessagingLayerSecurity2023,auerbachContinuousGroupKeyAgreement2025}.
-The proposer also cannot update the entire path because there might be multiple per commit, which would delay healing where their paths collide~\cite{auerbachContinuousGroupKeyAgreement2025}.
-In a mathematical model assuming random proposers and committers, one proposal per commit gives an expected commit size of about $\Omega(n^{0.58})$~\cite{auerbachContinuousGroupKeyAgreement2025}.
+The proposer also cannot update the entire path because there might be multiple proposals per commit, which would delay healing where their paths collide~\cite{auerbachContinuousGroupKeyAgreement2025}.
+In a mathematical model assuming random proposers and committers, one proposal per commit gives an expected commit size of $\Omega(n^{0.58})$~\cite{auerbachContinuousGroupKeyAgreement2025}.
 At 50 proposals per commit, the expected commit size grows to $\Omega(n^{0.99})$, which already is almost the worst case~\cite{auerbachContinuousGroupKeyAgreement2025}.
 
 MLS-Cutoff~\cite{auerbachContinuousGroupKeyAgreement2025} improves the expected commit size by making proposers also update their path up to a threshold below the root.
@@ -433,27 +431,27 @@ This cutoff leads to an expected complexity of $\mathcal{O}(\log n)$ for few pro
 The linear worst-case complexity is structural to TreeKEM-like \ac{CGKA} protocols and cannot be avoided by protocols relying on standard public-key encryption~\cite{auerbachContinuousGroupKeyAgreement2025,bartusekFairWeatherNoMore2026}.
 The intuition behind this lower bound is: if Alice creates a group while all members are offline and then immediately leaves, none of the members share a key that was unknown to Alice.
 Because Alice just left, these keys cannot be used; thus, the next commit needs one ciphertext per member~\cite{bartusekFairWeatherNoMore2026}.
-However, experiments have shown that cryptographic overhead for a group with 10,000 members only makes up 1\% and 10\% of the total computational cost in the best and worst case, respectively, while persisting the group state takes the most time~\cite{solerAnalysisEfficiencyMessaging2025}.
+However, experiments have shown that cryptographic overhead for a group with 10,000 members only makes up 1\% and 10\% of the computational cost in the best and worst case, respectively, while persisting the group state takes the most time~\cite{solerAnalysisEfficiencyMessaging2025}.
 
 \paragraph{Bandwidth Asymmetry}\label{sec:bandwidth}
 In TreeKEM, every member needs to download the entire commit, even though most ciphertexts included in it are not decryptable by them, because TreeKEM only signs the entire commit as a whole~\cite{hashimotoConcreteTreatmentEfficient2021}.
 This full download requires $\Omega(n \log n)$ bandwidth per commit in total over all group members~\cite{hashimotoConcreteTreatmentEfficient2021}.
-Chained CmPKE~\cite{hashimotoConcreteTreatmentEfficient2021} is a protocol that allows members to only download the parts of the commit they actually are required to get, by only signing a short commitment to the key instead of the ciphertexts, so every member receives the same signature.
+Chained CmPKE~\cite{hashimotoConcreteTreatmentEfficient2021} is a protocol that allows members to only download the parts of the commit they need, by only signing a short commitment to the key instead of the ciphertexts, so every member receives the same signature.
 Thus, the \ac{DS} can forward only the required ciphertext and commitment to a member, reducing the download size to $\mathcal{O}(1)$ for each member~\cite{hashimotoConcreteTreatmentEfficient2021}.
 Additionally, Chained CmPKE no longer builds a Ratchet Tree but instead just a flat set of members; this flat set can also be considered an $n$-ary tree of depth 1~\cite{hashimotoConcreteTreatmentEfficient2021}.
-This also removes blanks, but updates now require $\mathcal{O}(n)$ ciphertexts to upload~\cite{hashimotoConcreteTreatmentEfficient2021}.
+The flat set also removes blanks, but updates now require $\mathcal{O}(n)$ ciphertexts to upload~\cite{hashimotoConcreteTreatmentEfficient2021}.
 
 \subsection{Dependence on the Delivery Service}\label{sec:ds-dependence}
-\ac{MLS} requires a linear history for its epochs~\cite{beurdoucheMessagingLayerSecurity2025}; thus, the \ac{DS} usually orders all commits and breaks ties if they occur~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021}.
-This reliance on ordering gives the \ac{DS} a lot of power, as it can single-handedly deny service to all or some members or split the group~\cite{beurdoucheMessagingLayerSecurity2025,alwenDeCAFDecentralizableCGKA2024}.
+\ac{MLS} requires a linear history for its epochs~\cite{beurdoucheMessagingLayerSecurity2025}; thus, the \ac{DS} usually orders all commits and breaks ties~\cite{beurdoucheMessagingLayerSecurity2025,weidnerKeyAgreementDecentralized2021}.
+This reliance on ordering gives the \ac{DS} a lot of power, as it can single-handedly deny service or split the group~\cite{beurdoucheMessagingLayerSecurity2025,alwenDeCAFDecentralizableCGKA2024}.
 
 Other protocols try to limit this power by relying less on the \ac{DS}~\cite{alwenDeCAFDecentralizableCGKA2024,weidnerKeyAgreementDecentralized2021}.
 For instance, the tree-based protocol DeCAF~\cite{alwenDeCAFDecentralizableCGKA2024} employs a blockchain to achieve consensus without a centralized service, while still allowing for concurrent updates.
-Because members update concurrently and thus use the same keys multiple times, they need to keep old group state to be able to decrypt all updates~\cite{alwenDeCAFDecentralizableCGKA2024}, which slightly weakens \ac{FS}~\cite{alwenDeCAFDecentralizableCGKA2024}.
+Because members update concurrently and thus use the same keys multiple times, they need to keep old group state to decrypt all updates, which slightly weakens \ac{FS}~\cite{alwenDeCAFDecentralizableCGKA2024}.
 
 DeCAF still requires a total ordering of protocol messages~\cite{alwenDeCAFDecentralizableCGKA2024}; DCGKA~\cite{weidnerKeyAgreementDecentralized2021} removes this requirement.
 Like Sender Keys, it uses pairwise channels to distribute keying material for a per-member ratchet~\cite{weidnerKeyAgreementDecentralized2021}.
-It differs in the update process: one member distributes a new secret over pairwise channels; then every other member updates their own ratchet using it and then broadcasts an acknowledgment~\cite{weidnerKeyAgreementDecentralized2021}.
+It differs in the update process: one member distributes a new secret over pairwise channels; then every other member updates their own ratchet using it and broadcasts an acknowledgment~\cite{weidnerKeyAgreementDecentralized2021}.
 No ordering by the \ac{DS} is needed, as a member's ratchet is only updated on their own broadcast~\cite{weidnerKeyAgreementDecentralized2021}.
 Members can heal with a single update~\cite{weidnerKeyAgreementDecentralized2021}, in contrast to Sender Keys, which require that every member updates~\cite{balbasWhatsUppSenderKeys2023,weidnerKeyAgreementDecentralized2021}.
 As only one ciphertext is distributed to every member, this update comes down to a total of $\mathcal{O}(n)$ ciphertexts~\cite{weidnerKeyAgreementDecentralized2021}.
@@ -461,17 +459,17 @@ Because they are all sent by one member and not cross-checked, that member could
 
 \subsection{Interoperability}\label{sec:interop}
 The EU's \ac{DMA} requires gatekeepers such as WhatsApp to enable interoperability with other group chat providers~\cite{RegulationEU20222022}.
-It is also mandated that the interoperability may not lower security standards~\cite{RegulationEU20222022}.
-\ac{MLS} does not currently support such functionality directly~\cite{beurdoucheMessagingLayerSecurity2025}, but the \ac{IETF} has a \ac{MIMI} draft that would enable a hub provider to order and distribute messages for multiple providers~\cite{barnesMoreInstantMessaging2026}.
+It is also mandated that the interoperability must not lower security standards~\cite{RegulationEU20222022}.
+\ac{MLS} does not currently support such functionality directly~\cite{beurdoucheMessagingLayerSecurity2025}, but the \ac{IETF} has a \acl{MIMI} draft that would enable a hub provider to order and distribute messages for multiple providers~\cite{barnesMoreInstantMessaging2026}.
 Providers are now more limited and cannot choose protocols arbitrarily on their own; this favors standardized protocols like \ac{MLS} compared to other alternatives.
 
 \subsection{Post-Quantum Security}\label{sec:pq}
 The transition to quantum-resistant primitives in two-party channels is already well underway~\cite{kretPQXDHKeyAgreement,perrinDoubleRatchetAlgorithm}.
-The \ac{MLS} standardization currently does not include any \ac{PQ} cipher suites~\cite{barnesMessagingLayerSecurity2023}, but an \ac{IETF} draft adds ML-KEM suites, with all of them providing \ac{PQ} confidentiality~\cite{mahyMLKEMHybridCipher2026}.
+The \ac{MLS} standard currently does not include any \ac{PQ} cipher suites~\cite{barnesMessagingLayerSecurity2023}, but an \ac{IETF} draft adds ML-KEM suites, with all of them providing \ac{PQ} confidentiality~\cite{mahyMLKEMHybridCipher2026}.
 For most, authentication remains weak against quantum attacks; this is a deliberate trade-off, as the current threat model only assumes harvest-now-decrypt-later attacks~\cite{mahyMLKEMHybridCipher2026}.
 
 One major drawback of \ac{PQ}-secure cipher suites is that they produce far larger ciphertexts~\cite{hashimotoConcreteTreatmentEfficient2021,perrinDoubleRatchetAlgorithm}.
-While \ac{MLS} uploads scale better, Chained CmPKE increases its lead for downloads, as it does not send every, now larger, ciphertext to every member~\cite{hashimotoConcreteTreatmentEfficient2021}.
+While \ac{MLS} uploads scale better, Chained CmPKE increases its lead for downloads, as it does not send every ciphertext to every member~\cite{hashimotoConcreteTreatmentEfficient2021}.
 However, its upload still grows linearly for larger groups~\cite{hashimotoConcreteTreatmentEfficient2021}.
 
 \section{Discussion}\label{sec:discussion}
@@ -479,7 +477,7 @@ Based on the previous sections, we summarize the assumptions and guarantees (\Cr
 \subsection{Assumptions and Guarantees}\label{sec:assumptions}
 All compared protocols assume a trusted \ac{AS} and eventual delivery.
 They differ in whom they trust for Consistency (\Cref{tab:comparison}).
-Sender Keys trust the \ac{DS}, TreeKEM and its variants trust members not to create inconsistent commits, and only P-Act-Rob trusts neither, but needs proofs in every commit.
+Sender Keys trust the \ac{DS}, TreeKEM and its variants trust members not to create inconsistent commits, and P-Act-Rob trusts neither, but needs proofs in every commit.
 Beyond Consistency, Sender Keys only heal on a full rekey, while TreeKEM heals with $\mathcal{O}(\log n)$ ciphertexts in the best case but only weakly provides \ac{FS}.
 None of them prevents denial of service by the \ac{DS} or allows safe recovery after a split.
 
@@ -491,34 +489,33 @@ P-Act-Rob fits if insiders are untrusted, and DCGKA suits groups without any ord
 
 \subsection{Machine-to-Machine Communication}\label{sec:m2m}
 While \ac{M2M} communication, like group messaging, requires secure multiparty protocols, it warrants a different threat model and imposes stricter resource constraints on members, e.g., battery-powered sensor nodes~\cite{prantlSurveySecureGroup2022}.
-The perspective of trust shifts in \ac{M2M} communication, as an operator inherently trusts their own systems to not act maliciously.
-This assumption justifies the reliance on a trusted central entity that controls group membership and key distribution, in order to take workload off constrained members~\cite{tilocaGroupObjectSecurity2026,prantlSurveySecureGroup2022}.
+The perspective of trust shifts, as an operator trusts their own systems to not act maliciously.
+This assumption justifies reliance on a trusted central entity that controls membership and key distribution, to take workload off constrained members~\cite{tilocaGroupObjectSecurity2026,prantlSurveySecureGroup2022}.
 
 Group OSCORE~\cite{tilocaGroupObjectSecurity2026} is an \ac{IETF} standard for this setting.
 It operates similarly to Sender Keys; each message is encrypted with the sender's individual symmetric key and signed separately~\cite{tilocaGroupObjectSecurity2026}.
 Unlike Sender Keys, though, these symmetric keys are derived from a shared group secret~\cite{tilocaGroupObjectSecurity2026}.
 A trusted Group Manager handles members leaving by generating a new Master Secret~\cite{tilocaGroupObjectSecurity2026}.
 Because the keys are not ratcheted and only changed when the Group Manager rekeys the group~\cite{tilocaGroupObjectSecurity2026}, \ac{FS} is only provided per rekey interval.
-When the Group Manager suspects that a member has been compromised, it may remove the member from the group, leading to a full rekey~\cite{tilocaGroupObjectSecurity2026};
+When the Group Manager suspects that a member has been compromised, it may remove the member, leading to a full rekey~\cite{tilocaGroupObjectSecurity2026};
 eviction thus offers a weak form of \ac{PCS} that depends on the Group Manager noticing rather than members healing themselves.
 
 The standard does not fix a certain rekeying scheme but notes that for large groups with frequently changing membership, a more scalable rekeying scheme might be required~\cite{tilocaGroupObjectSecurity2026}.
 One such option is \ac{LKH}, which arranges keys in a tree similar to Ratchet Trees (see \Cref{sec:treekem}), but each key is symmetric and chosen and thus known by the Group Manager~\cite{chungkeiwongSecureGroupCommunications2000,prantlSurveySecureGroup2022}.
 Because the Group Manager knows all the keys, \ac{LKH} needs no blanks and thus always achieves $\mathcal{O}(\log n)$ ciphertexts for a rekey~\cite{chungkeiwongSecureGroupCommunications2000,prantlSurveySecureGroup2022}, which TreeKEM can only get in the best case~\cite{barnesMessagingLayerSecurity2023,solerAnalysisEfficiencyMessaging2025}.
 
-Because \ac{M2M} already trusts the central entity, protocols that rely on a trusted server for ordering~\cite{beurdoucheMessagingLayerSecurity2025} lose their main drawback here.
+Because \ac{M2M} deployments already trust the central entity, protocols that rely on a trusted server for ordering~\cite{beurdoucheMessagingLayerSecurity2025} lose their main drawback here.
 Furthermore, approaches like Chained CmPKE that reduce the required downloaded ciphertexts per member would suit constrained receivers, especially with larger ciphertexts of \ac{PQ} cipher suites~\cite{hashimotoConcreteTreatmentEfficient2021}.
 
 \section{Conclusion}
-This paper compared Sender Keys with \ac{CGKA} protocols such as \ac{MLS} building on TreeKEM and various improved variants and alternatives.
+This paper compared Sender Keys with \ac{CGKA} protocols such as \ac{MLS} building on TreeKEM, its improved variants, and alternatives.
 Sender Keys remain the most widely deployed but only offer a weak form of \ac{PCS}, which needs a full rekey with $\mathcal{O}(n^2)$ ciphertexts, and also suffer from other weaknesses.
-\acp{CGKA} require no full rekey to heal and are thus much cheaper, but for Ratchet Tree-based approaches, linear worst cases remain unavoidable.
-But the current versions like TreeKEM still suffer from inefficiencies and can be further improved by variants such as Tainted TreeKEM, which avoids blanks, lowering overhead on average for large groups, and rTreeKEM, improving its notion of \ac{FS} by employing \ac{UPKE}.
-Because of the efficiency gains that ordering by the \ac{DS} enables, relying on the \ac{DS} remains a defensible approach, and preventing inconsistent commits is possible but also currently expensive.
+\acp{CGKA} require no full rekey to heal and are thus much cheaper, but linear worst cases remain unavoidable.
+Deployed \acp{CGKA} like TreeKEM still suffer from inefficiencies and can be improved by variants such as Tainted TreeKEM, which avoids blanks, lowering overhead on average for large groups, and rTreeKEM, improving \ac{FS} by employing \ac{UPKE}.
+Because of the efficiency gains that ordering by the \ac{DS} enables, relying on the \ac{DS} remains a defensible approach, and preventing inconsistent commits is possible but currently expensive.
 
 As the \ac{DMA} raises the need for platform-independent standards, we think standards like \ac{MLS} are becoming more relevant.
 But many problems remain open, such as preventing inconsistent commits at acceptable overhead, safe recovery after splits, and fully decentralized operation without ordering servers while maintaining logarithmic best-case update complexity, warranting future research.
-No compared protocol provides \ac{FS}, \ac{PCS}, and Consistency without relying on the \ac{DS} for ordering; thus, the correct choice depends on the threat model.
 We recommend \ac{MLS} for most deployments and only P-Act-Rob or DCGKA when insiders or the ordering server cannot be trusted.
 
 % Balance columns on last page of the paper
