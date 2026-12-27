@@ -88,19 +88,21 @@ finn.lippok@rwth-aachen.de}
 
 \begin{abstract}
 Group messaging is used at a huge scale, but upholding strong security notions as in two-party communication while accommodating offline members and group changes is an ongoing effort.
-This paper compares deployed protocols such as Sender Keys (Signal and WhatsApp) and MLS (Discord, RCS) with currently proposed improved protocols and variants against a shared threat model and security goals.
+This paper compares deployed protocols such as Sender Keys (Signal and WhatsApp) and \acl{MLS} (Discord, \acs{RCS}) with currently proposed improved protocols and variants against a shared threat model and security goals.
 We also consider how misbehaving peers can affect groups and the practicality of deployment of these protocols.
-Our analysis shows shortcomings in current protocols, such as Sender Keys' weak notion of PCS requiring a full rekey that takes $\mathcal{O}(n^2)$ ciphertexts, while Continuous Group-Key Agreement heals much more cheaply.
+Our analysis shows shortcomings in current protocols, such as Sender Keys' weak notion of \acl{PCS} requiring a full rekey that takes $\mathcal{O}(n^2)$ ciphertexts for a group of $n$ members, while \acl{CGKA} heals much more cheaply.
 Preventing misbehaving peers from splitting groups is possible, but only at higher computational overhead and larger commits using Zero-Knowledge proofs.
-Even though the worst-case linear complexity of protocols such as MLS cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
-Which improved protocol fits depends on the threat model; the number of ciphertexts per operation can be reduced significantly when trusting the Delivery Service for ordering is acceptable.
+Even though the worst-case linear complexity of protocols such as \acl{MLS} cannot be prevented, cryptography only makes up a small part of the computational cost for large groups.
+Which improved protocol fits depends on the threat model; the number of ciphertexts per operation can be reduced significantly when trusting the \acl{DS} for ordering is acceptable.
 \end{abstract}
 
 \begin{IEEEkeywords}
 secure group messaging,
 continuous group key agreement,
-Messaging Layer Security
+\acl{MLS},
+TreeKEM
 \end{IEEEkeywords}
+\acresetall
 
 \section{Introduction}
 Group messaging apps such as WhatsApp and Signal are used by more than 2 billion users~\cite{alwenContinuousGroupKey2020}.
