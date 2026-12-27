@@ -213,11 +213,11 @@ Sender Keys are currently adopted by many group messaging platforms, most notabl
 Like client-side fanout, Sender Keys rely on pairwise channels between group members, but unlike client-side fanout, they do not exchange messages over these channels directly~\cite{balbasWhatsUppSenderKeys2023}.
 Instead, a group member $i$ who wants to send a message must have previously sent their sender key to every other group member over such a pairwise channel.
 Such a sender key consists of a symmetric chain key $\mathsf{ck}_i$ and a signing public key $\mathsf{spk}_i$, while the corresponding signing key $\mathsf{ssk}_i$ remains secret to member $i$.
-When sending a message $m$, it is encrypted with the message key $\mathsf{mk} = \mathrm{KDF}_1(\mathsf{ck}_i)$ and signed with $\mathsf{ssk}_i$, resulting in $c = \mathrm{Enc}_{\mathsf{mk}}(m)$ and $\sigma = \mathrm{Sign}_{\mathsf{ssk}_i}(c)$~\cite{balbasWhatsUppSenderKeys2023}.
-All group members receive the same ciphertext, verify $\sigma$ using $\mathsf{spk}_i$, and decrypt $c$ by deriving the same $\mathsf{mk}$ using their copy of $\mathsf{ck}_i$.
+When sending a message $m$, it is encrypted with the message key $\mathsf{mk}_i^{(j)} = \mathrm{KDF}_1(\mathsf{ck}_i^{(j)})$ and signed with $\mathsf{ssk}_i$, resulting in $c = \mathrm{Enc}_{\mathsf{mk}_i^{(j)}}(m)$ and $\sigma = \mathrm{Sign}_{\mathsf{ssk}_i}(c)$~\cite{balbasWhatsUppSenderKeys2023}.
+All group members receive the same ciphertext, verify $\sigma$ using $\mathsf{spk}_i$, and decrypt $c$ by deriving the same $\mathsf{mk}_i^{(j)}$ using their copy of $\mathsf{ck}_i^{(j)}$.
 This broadcast improves complexity compared to client-side fanout by only requiring one encryption per message.
 
-After sending and receiving, each party performs one ratchet step $\mathsf{ck}_i \leftarrow \mathrm{KDF}_2(\mathsf{ck}_i)$~\cite{balbasWhatsUppSenderKeys2023}.
+After sending and receiving, each party performs one ratchet step $\mathsf{ck}_i^{(j+1)} = \mathrm{KDF}_2(\mathsf{ck}_i^{(j)})$~\cite{balbasWhatsUppSenderKeys2023}.
 This ratchet step provides \ac{FS} as in the Double Ratchet Algorithm, but unlike it, Sender Keys are missing a second ratchet (\Cref{sec:dh-ratchet}) that introduces new randomness.
 This missing ratchet means \ac{PCS} can only be achieved by each member creating new sender keys and redistributing them to every other member (\Cref{fig:update-sk})~\cite{balbasWhatsUppSenderKeys2023}.
 
